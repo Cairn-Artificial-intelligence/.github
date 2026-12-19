@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "organization": {
+    "name": "Cairn Artificial Intelligence",
+    "short_name": "Cairn",
+    "tagline": "High-density compact architectures, verifiable post-training, and honest empirical benchmarks.",
+    "website": "https://cairnlab.cv",
+    "github": "https://github.com/Cairn-Artificial-intelligence",
+    "huggingface": "https://huggingface.co/CairnLab",
+    "assets": {
+      "banner": "profile/assets/cairn-banner.webp",
+      "logo": "profile/assets/cairn-logo.jpg"
+    }
+  },
+  "model_families": [
+    {
+      "id": "motif",
+      "name": "Motif",
+      "tier": 1,
+      "scale_range": "0.5B - 3B",
+      "positioning": "Compact domain-specialized models engineered for local deployment and verifiable precision.",
+      "naming_examples": ["motif-code-2b", "motif-rust-1b", "motif-rust-3b"],
+      "logo": "profile/assets/motif.jpg",
+      "status": "in_development"
+    },
+    {
+      "id": "chord",
+      "name": "Chord",
+      "tier": 2,
+      "scale_range": "4B - 14B",
+      "positioning": "Multi-task hybrid-thinking reasoning models trained via budget-matched RLVR and on-policy distillation.",
+      "naming_examples": ["chord-4b", "chord-9b"],
+      "logo": "profile/assets/chord.jpg",
+      "status": "planned"
+    },
+    {
+      "id": "cadenza",
+      "name": "Cadenza",
+      "tier": 3,
+      "scale_range": "30B+ / MoE",
+      "positioning": "Frontier multi-stream architectures combining MuonH optimization, manifold-constrained residual routing, and conditional memory.",
+      "naming_examples": ["cadenza-35b-a3b"],
+      "logo": "profile/assets/cadenza.jpg",
+      "status": "research"
+    }
+  ],
+  "repositories": [
+    {
+      "name": "cairn-arch",
+      "url": "https://github.com/Cairn-Artificial-intelligence/cairn-arch",
+      "report_id": "CAIRN-TR-2026-01",
+      "report_json_raw": "https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-arch/main/report.json",
+      "report_md": "https://github.com/Cairn-Artificial-intelligence/cairn-arch/blob/main/REPORT.md",
+      "status": "verified",
+      "stack": ["JAX", "Optax", "TPU v5e"]
+    },
+    {
+      "name": "cairn-posttrain",
+      "url": "https://github.com/Cairn-Artificial-intelligence/cairn-posttrain",
+      "report_id": "CAIRN-TR-2026-02",
+      "report_json_raw": "https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-posttrain/main/report.json",
+      "report_md": "https://github.com/Cairn-Artificial-intelligence/cairn-posttrain/blob/main/REPORT.md",
+      "status": "in_progress",
+      "stack": ["PyTorch", "PEFT", "DuckDB", "Parquet", "Kaggle 2xT4"]
+    }
+  ]
+}
