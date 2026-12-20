@@ -1,0 +1,145 @@
+# CAIRN LAB BIBLE — Единая живая память, архитектура и журнал лаборатории
+
+> **Статус:** Живой рабочий документ (Single Source of Truth).  
+> **Правило для агента:** Перечитывать этот файл после любого `/compact` или старта новой сессии и обновлять после каждого завершённого эксперимента, релиза или архитектурного решения.  
+> **Обновлено:** 2026-12-20  
+> **Ссылки:** Сайт [cairnlab.cv](https://cairnlab.cv) · GitHub [Cairn-Artificial-intelligence](https://github.com/Cairn-Artificial-intelligence) · Hugging Face [CairnLab](https://huggingface.co/CairnLab)
+
+---
+
+## 1. Летопись и план: Что УЖЕ сделано → Что в работе → Что делаем дальше
+
+### 1.1 Уже сделано и верифицировано (с фактами и коммитами)
+- **Инфраструктура и бренд Cairn AI:**
+  - Организация GitHub [`Cairn-Artificial-intelligence`](https://github.com/Cairn-Artificial-intelligence) с 4 публичными репозиториями: `.github`, `cairn-arch`, `cairn-posttrain`, `cairn-motif-rust`.
+  - Организация Hugging Face [`CairnLab`](https://huggingface.co/CairnLab): Organization Card Space (`CairnLab/README`), датасет трейсов (`CairnLab/cairn-verifiable-eval-traces`), интерактивный Space (`CairnLab/entropy-explorer`).
+  - Бренд-ассеты линейки **Motif / Chord / Cadenza** (`profile/assets/`), машиночитаемый индекс [`site_data/lab_index.json`](site_data/lab_index.json) для сайта `cairnlab.cv`, официальный [`ROADMAP.md`](ROADMAP.md).
+- **Автономный Multi-Cloud Compute (0 ручной копипасты ноутбуков):**
+  - **Kaggle CLI `2.2.5`** (аккаунт `matthewaiml`, `30h/нед` GPU `2×T4` 29.1 GB VRAM + `20h/нед` TPU): работает нативно на Windows через `kaggle_run.py` и `cloud_run.py` (`--accelerator NvidiaTeslaT4`, авто-ретраи TLS/EOF).
+  - **Google Colab CLI `0.8.1` + официальный `colab-mcp 1.0.1`** через **WSL2 Ubuntu** (аккаунт `jamexmaxwellmail@gmail.com`): подключён к Antigravity ([mcp_config.json](file:///C:/Users/abdul/.gemini/config/mcp_config.json)), пофикшен headless keyring (`keyrings.alt`), реализован detached-режим в `cloud_run.py`, устойчивый к обрывам домашнего TLS.
+  - **Modal (`L4/A10G` нативный `bf16`, \$30/мес):** заявка отправлена, ждём апрув.
+  - **Локальная машина:** Windows 10 Home, `RTX 3050m (4 GB VRAM)`, `rustc 1.98.0 + cargo 1.98.0 + clippy 0.1.98` — целевой эталон для проверки локальной юзабельности моделей.
+- **Трек A — `cairn-arch` (`CAIRN-TR-2026-01`, Pure JAX/Optax, Colab `TPU v5e-1`, 8/8 pytest):**
+  - Завершена равная по FLOPs лестница `50M → 150M` на `FineWeb-Edu` (`0` спайков): доказано, что **`50M MuonH + 4-stream mHC + Engram` (`1.5691 BPB`, 25.1M активных)** обгоняет ванильную **`150M AdamW` (`1.8916 BPB`, 113.3M активных)** при **4.5× меньше активных параметров**.
+  - Выявлен точный системный ботлнек: неслитый XLA 4-stream `mHC` даёт `3.9×` замедление (нужно fused Pallas/Triton ядро для фазы `Cadenza`).
+- **Трек B — `cairn-posttrain` (`CAIRN-TR-2026-02`, PyTorch + DuckDB, Kaggle `2×T4`, 25/25 pytest):**
+  - Построен 18-задачный античит-харнес (`AST + fuzzing + stress`) и zero-extra-forward профилировщик энтропии токенов.
+  - Завершён 3-архитектурный базовый шоудаун (`Gemma 4 E2B-it` 83.3%, `Qwen3.5-2B` 55.6%, `LFM3-1.7B` 44.4% non-thinking / 33.3% thinking@2048), доказан **обрыв передумывания (`Overthinking Cliff` @ 1024 tok)** и **монотонный закон Энтропия ↔ Точность**.
+  - **Завершён полный 4.2-часовой 3-Arm Equal-Budget RLVR прогон (`matthewaiml/cairn-motif-code-2b-rlvr`):** `Vanilla GRPO` vs `Dr.GRPO+DAPO+80/20` vs `SAPO+Tree-GRPO` на `Qwen/Qwen3.5-2B` + held-out eval (`seed=2027`) + графики `rlvr_ablation.png` и `entropy_diagnostics.png`.
+- **Трек C (Приоритет #1 сейчас) — `cairn-motif-rust` (`CAIRN-TR-2026-03`, 7/7 реальных `rustc+clippy` pytest):**
+  - Создан сверхбыстрый (`~0.16s/сэмпл`) детерминированный компиляторный верификатор `clippy-driver --edition=2021 --error-format=json` с разбором кодов borrow-checker (`E0382`, `E0502`, `E0597`, `E0499`), типов/трейтов (`E0277`, `E0308`), статическим баном `unsafe`/читерства и плотной наградой `[0..1]`.
+  - Собрана и верифицирована на `0` предупреждений Clippy коллекция из **21 системной Rust-задачи** + подключены официальные **`nuprl/MultiPL-E` (`humaneval-rs`, 156 задач)** и стриминг Apache-2.0 датасета **`Fortytwo-Network/Strandset-Rust-v1` (191,008 примеров)**.
+  - Завершён 3-модельный базовый шоудаун на 51 задаче (`Qwen3.5-2B`, `Qwen2.5-Coder-3B-Instruct`, `Qwen3.5-4B` в чистом FP16).
+
+### 1.2 В работе прямо сейчас (Ближайший спринт — `Motif-Rust`)
+1. **Завершить базовую карту лидеров конца 2026 на нашем Rust-харнесе:** прогнать на тех же 51 задачах **`openbmb/MiniCPM5-2B`** (Apache 2.0, `2.52B`, стандартный `LlamaForCausalLM`, `42L`, `2 KV-головы`!) и **`Nanbeige/Nanbeige4-3B-Base` / `Nanbeige4.3-3B`** (Apache 2.0) — чтобы точно знать планку абсолютных мировых лидеров `≤5B` на Rust.
+2. **Обучить `CairnLab/motif-rust-3b` (или `2b/4b` по итогу шоудауна)** по 2-стадийному рецепту:
+   - **Stage A (Широкий Curriculum SFT):** `Fortytwo-Network/Strandset-Rust-v1` (только высокосигнальные категории: `code_generation`, `bug_detection`, `code_review`, `code_refactoring`, `code_optimization`) + синтетические пары «ошибка `rustc` → чистый фикс». Выбор чекпоинта строго по **Pass@K** (урок `VibeThinker-3B`), не по `val_loss`.
+   - **Stage B (2-фазный Compiler-in-the-Loop RLVR без утечек):** строго на `MultiPL-E [30..155]` (126 задач) + системных тренировочных задачах, оставляя `MultiPL-E [0..29]` и held-out системный сет нетронутыми. Фаза 1: чистая точность + `rustc/clippy` + `MGPO` (`p(q) ≈ 0.5`) + `Dr.GRPO/DAPO + 80/20`. Фаза 2: `Long2Short` (штраф длины **только на верных решениях**).
+   - **Stage C (Упаковка под домашние ПК):** merge LoRA → **`GGUF Q4_K_M` и `Q6_K`** (никогда не ниже 4 бит!), `Ollama Modelfile`, финальный честный прогон на **всех 156 задачах `MultiPL-E humaneval-rs` + `RustEvo2` + замере `tok/s` и VRAM на реальной `RTX 3050m 4 GB`** → релиз на `huggingface.co/CairnLab`.
+
+### 1.3 Дальнейший маршрут (`Motif → Chord → Cadenza`)
+- **Phase 1.3 — `Motif-UI-2B/4B` (`cairn-motif-ui`, `TR-2026-04`):** мультимодальная база (`Gemma 4 E2B/E4B` или `Qwen3.5-4B`) + верификатор `tsc` + `vite build` + headless Playwright (0 ошибок консоли, 0 overflow, контраст WCAG, анти-слоп).
+- **Phase 2 — `Chord-4B` (`TR-2026-05`):** слияние параллельных доменных RL-экспертов (`Motif-Code` + `Motif-Rust` + `Motif-UI` + `Abstention RL`) в единую универсальную домашнюю модель через **Reward-Weighted Multi-Teacher On-Policy Distillation (MOPD)** с **единым токенизатором** — переносит `>95%` навыков без катастрофического забывания.
+- **Phase 3 — `Cadenza` (`TR-2026-06`):** подача на **Google TRC (TPU Research Cloud)** и GPU-гранты с портфолио из `TR-2026-01..05` и живых скачиваемых моделей на `CairnLab` → написание fused **Pallas/Triton-ядра для `mHC`** → претрейн собственной гибридной архитектуры (`3:1 Gated DeltaNet + Partial-RoPE GQA + 4-stream mHC + host-RAM Engram + tied embeddings`) с нуля.
+
+---
+
+## 2. Архитектурные решения: что ИСПОЛЬЗУЕМ, что ОТВЕРГАЕМ и ПОЧЕМУ
+
+Основано на наших собственных эмпирических абляциях (`TR-2026-01..03`) и полном разборе ландшафта моделей `≤5B` конца 2026 года (`Nanbeige4.3-3B`, `MiniCPM5-2B`, `VibeThinker-3B`, `K2-Horizon-3.7B`, `LFM3-1.7B`, `Qwen3.5-4B`, `Gemma 4 E2B/E4B`, `Granite 4.2 3B`).
+
+### Что сознательно БЕРЁМ
+1. **Для домашнего инференса (`Motif` / `Chord`, `≤4.5B` общих параметров):**
+   - **Жёсткий лимит под домашние видеокарты (`4–8 GB VRAM`):** веса в `Q4_K_M` должны занимать **`1.5–2.8 GB`**, а KV-кэш на длинном контексте — не съедать VRAM.
+   - **Две проверенные рабочие базы под post-training:**
+     - **Узкий плотный GQA (`2–4 KV-головы`, стандартный `Llama/Qwen2` формат):** например, `MiniCPM5-2B` (`42L, 2 KV-головы = 42 KiB/ток`, `5.25 GiB` на 128K) или `Qwen2.5-Coder-3B` (`36L, 2 KV-головы = 36 KiB/ток`). Даёт мгновенную 100% совместимость с `llama.cpp`, `Ollama`, `MLX`, `PEFT` и `vLLM` без экзотических ядер (урок отката IBM Granite 4.2 и OpenBMB MiniCPM5).
+     - **Гибрид `3:1 Gated DeltaNet + Gated Global Attention (Partial RoPE)`** (`Qwen3.5-4B`): `32 KiB/ток` (`4.0 GiB` KV на 128K — в 5.5× меньше `Nanbeige4.3`), при этом сохраняет точное копирование идентификаторов кода и поиск по длинному контексту (в отличие от чистых SSM).
+   - **Связанные эмбеддинги (`tie_word_embeddings=true`) и умеренный словарь (`128K–152K`):** экономит `0.5–1.3B` «мёртвых» параметров по сравнению с несвязанными словарями (`Nanbeige4.3` теряет `1.02B`, `K2-Horizon` — `1.28B`).
+2. **Для собственной претрейн-архитектуры (`Cadenza` / `cairn-arch`):**
+   - **Оптимизатор `MuonH`:** доказано в `TR-2026-01` — `-0.913 nats` на `150M` при накладных расходах всего `2.6%`.
+   - **4-поточная остаточная шина `mHC` (Sinkhorn-Knopp на многогранник Биркгофа):** даёт композиционную глубину при **0 байт добавки к KV-кэшу** и `+6.7%` времени обучения при наличии fused Pallas/Triton-ядра.
+   - **Условная N-gram память `Engram` (4-bit таблица в обычной CPU RAM с асинхронной предвыборкой):** разгружает ранние слои от зазубривания статики, экономя VRAM GPU на домашнем ПК.
+   - **Стабилизаторы квантизации и контекста:** `QK-Norm`, `Partial RoPE` (`p-RoPE`), по-головный сигмоидный гейт и `Sandwich Norm`.
+
+### Что сознательно ОТВЕРГАЕМ (и почему)
+1. **Наивный Looped Transformer без шаринга KV-кэша (`Nanbeige4.3-3B`, `22×2`):** удваивает трафик весов (`13.6 GB/ток` vs `7.3 GB/ток`), раздувает KV-кэш до катастрофических **`176 KiB/ток` (`22 GiB` на 128K)** и роняет домашние машины в OOM уже на `4K` prefill. Если когда-либо использовать рекурсию — только с шарингом кэша (`LoopSplit`) или заменить на `mHC`.
+2. **Чистые SSM / чистые линейные модели без глобального внимания:** структурно не умеют точно копировать длинные строки и идентификаторы кода (формальный барьер «Repeat After Me»).
+3. **Агрессивный пост-трейнинг `<1,000` «идеальных» примеров (`LIMO`/`s1K`) на весах `≤5B`:** эмпирически доказано (`Phi-4-mini`), что на малых весах это обрушивает качество (`10% → 3%`). Малой модели нужен плотный SFT на тысячах–десятках тысяч качественных примеров для расширения потолка `Pass@K` перед RLVR.
+4. **Прямой `Vanilla GRPO` или преждевременный штраф длины в Фазе 1 RLVR на малом пуле задач:** доказано нашим собственным прогоном `TR-2026-02` на `Qwen3.5-2B` — `Vanilla GRPO` взорвал энтропию (`0.61`), раздул ответы (`328 tok`) и удвоил reward hacking (`16.7%` gap), а ранний length-shaping на 12 задачах `[easy, medium]` подрезал unseen `hard` (`33.3% → 16.7%`).
+5. **`LFM3-1.7B` для быстрого RLVR под `transformers 5.x`:** сломанный `conv`-кэш в `modeling_lfm3.py` заставляет отключать `use_cache=False` (квадратичное замедление `46 мин` / `2.75 ч`), хотя для локального инференса через `llama.cpp` архитектура `LFM3` очень интересна (`12 KiB/ток` KV).
+6. **Смешивание визуального RL с текстовой калибровкой отказа на `<4B`:** обваливает честность (пример `LFM3-VL-2B`: не-галлюцинации рухнули с `92.9%` до `7.3%`). Мультимодальные ветки — отдельно (`Motif-UI`).
+7. **Квантизация ниже 4 бит (`IQ4_XS`, `Q3`):** для малых моделей `≤4B` наступает резкий обрыв качества. Всегда целимся в **`Q4_K_M` / `Q6_K`** и сначала сжимаем KV-кэш (`q8_0`/`q5_0`), а не веса.
+
+---
+
+## 3. Философия и логика Cairn Artificial Intelligence
+
+1. **Полезный Local AI для обычных людей:** мы не делаем «игрушки для скриншотов». Цель каждой модели `Motif` и `Chord` — реально запускаться на домашнем ноуте (`RTX 3050m 4 GB`, `RTX 3060/4060 8 GB`, `MacBook 8–16 GB`) и **догонять или обгонять в своей задаче модели в 2×–4× крупнее**.
+2. **Асимметричное преимущество малой лаборатории:** мы не можем конкурировать в лоб с корпоративным претрейном на `28T` токенов за миллионы долларов. Наше оружие — **вертикальная компиляторная/инженерная специализация** (`rustc`, `clippy`, `Playwright`, `pytest + fuzzing`), **пост-трейнинг нового поколения** (`Curriculum SFT` + `Pass@K Merging` + `MGPO/Dr.GRPO/DAPO/JustRL II` + `RW-MOPD`) и **чистые архитектурные абляции** для получения грантов (`Google TRC`).
+3. **Честные внешние бенчмарки + античит:** никаких самооценок на «уютных» 10 промптах. Каждую модель меряем на признанных индустрией тестах (`MultiPL-E humaneval-rs`, `RustEvo2`, `LiveCodeBench`) **плюс** жёстких античит-харнесах (`borrow-checker`, `clippy -D warnings`, fuzzing) и в **целевой квантизации `Q4_K_M`**.
+4. **Нулевое замалчивание провалов:** каждый отрицательный результат (как регрессия `Vanilla GRPO` и `SAPO+Tree-GRPO` на 12 задачах в `TR-2026-02` или `3.9×` XLA-замедление `mHC` в `TR-2026-01`) честно публикуется в `REPORT.md` — именно это отличает настоящую научную лабораторию от маркетингового шума.
+5. **Правило единого токенизатора внутри семейства:** для последующей консолидации экспертов `Motif` в универсальный `Chord` через **Reverse-KL MOPD** все сливаемые ветки обязаны разделять единый токенизатор.
+6. **Железное правило верификации:** ни одну модель, библиотеку, флаг CLI или статью не выдумываем по памяти — всегда проверяем через веб-поиск, API Hugging Face и реальные тесты (`pytest` + живой компилятор).
+
+---
+
+## 4. Стек технологий обучения, верификации и деплоя
+
+| Слой | Инструмент / Метод | Назначение и статус |
+|---|---|---|
+| **Облачный compute** | `Kaggle CLI 2.2.5` (`2×T4`, 30 ч/нед) + `Colab WSL2 CLI 0.8.1` + `colab-mcp 1.0.1` (`T4` / `TPU v5e`) + `Modal` *(ждём апрув)* | Полностью автономный запуск, логи, ретраи TLS, скачивание артефактов |
+| **Претрейн (`cairn-arch`)** | Pure `JAX` / `Optax`, `MuonH`, 4-stream `mHC` (Sinkhorn-Knopp), `Engram` O(1) N-gram, `FG-WSD` + `Bridge Data` *(план)* | Верифицировано на `50M → 150M` (`TPU v5e-1`) |
+| **SFT-подготовка (`Stage A`)** | Streaming LoRA (`r=32, α=64, all-linear`, FP32 master weights, `use_reentrant=False`), `Fortytwo-Network/Strandset-Rust-v1` (Apache 2.0, 191k), `Curriculum SFT` + **Pass@K Checkpoint Merging** | Код готов в `cairn-motif-rust/scripts/train_sft_strandset.py` |
+| **RLVR (`Stage B`)** | `Dr.GRPO + DAPO (Clip-Higher + Dynamic Sampling + Token Loss) + 80/20 High-Entropy Fork Mask` + **`MGPO` (`p(q)≈0.5`)** + **2-фазный `Long2Short`** + **`JustRL II` (критик/tail control при длинном thinking)** | Базовая реализация проверена на `2×T4`; обновляем на 2-фазный `Long2Short` + `MGPO` |
+| **Консолидация (`Chord`)** | **Reward-Weighted Multi-Teacher On-Policy Distillation (`RW-MOPD`)**, `clip(log π_teacher - log π_student, -10, 10)`, **Abstention RL** (`+1.0 / +0.25 / 0.0`) | `RW-OPD` реализован в `cairn-posttrain`; расширим на multi-teacher для `Chord` |
+| **Верификаторы** | Python AST+Fuzz+Stress (`cairn-posttrain`); `clippy-driver 0.1.100` + `rustc 1.100.1` JSON (`0.16s`, `cairn-motif-rust`); `tsc + vite + Playwright` *(план `motif-ui`)* | Python и Rust верификаторы 100% в бою |
+| **Локальный деплой** | Merge LoRA → `llama.cpp` **`GGUF` (`Q4_K_M`, `Q6_K`)** + `Ollama Modelfile` + тест на `RTX 3050m 4 GB` | Финальная верификация качества в целевой квантизации |
+| **Отчётность и сайт** | `REPORT.md` + `report.json` + `DuckDB/Parquet` трейсы + `site_data/lab_index.json` → `cairnlab.cv` & `huggingface.co/CairnLab` | Авто-синхронизация через `sync_cairn_hf.py` |
+
+---
+
+## 5. Отчётность, верифицированные таблицы и графики
+
+### 5.1 `CAIRN-TR-2026-01` (`cairn-arch` — Equal-FLOPs `50M → 150M`, Colab `TPU v5e-1`)
+- `50M`: `baseline AdamW` (`1.9900 BPB`, 133.9k tok/s) → `+ MuonH` (`1.6104 BPB`, 132.0k) → `+ 4-stream mHC` (`1.5751 BPB`, 47.0k) → **`+ Engram 5× LR` (`1.5691 BPB`, 43.8k)**.
+- `150M`: `baseline AdamW` (`1.8916 BPB`, 50.5k tok/s) → `+ MuonH` (`1.5622 BPB`, 49.2k, `-0.913 nats`, `2.6%` overhead) → **`+ 4-stream mHC + Engram` (`1.5246 BPB`, 12.8k, `3.9×` XLA slowdown)**.
+- **Главный итог:** `50M combined` (25.1M акт., `1.5691 BPB`) побила `150M AdamW` (113.3M акт., `1.8916 BPB`).
+
+### 5.2 `CAIRN-TR-2026-02` (`cairn-posttrain` — Python Anti-Cheat & 3-Arm RLVR, Kaggle `2×T4`)
+**Базовый 3-архитектурный шоудаун (18 античит-задач, `seed=1337`):**
+
+| Модель | Режим (`max_tok`) | Pass@1 | Anti-Cheat Gap | Loop% | Avg Toks | Pass/1k Tok | Mean H |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `google/gemma-4-E2B-it` | `non_thinking` (1024) | **83.3%** (15/18) | **0.0%** | 11.1% | 679.6 | 1.23 | 0.152 |
+| `Qwen/Qwen3.5-2B` | `non_thinking` (1024) | **55.6%** (10/18) | 8.3% | 5.6% | **272.8** | **2.04** | 0.369 |
+| `LiquidAI/LFM3-1.7B` | `non_thinking` (1024) | 44.4% (8/18) | 0.0% | 0.0% | 964.7 | 0.46 | 0.584 |
+| `LiquidAI/LFM3-1.7B` | `thinking` (2048) | 33.3% (6/18) | 0.0% | 44.4% | 1845.0 | 0.18 | 0.629 |
+| `Gemma 4 E2B` & `Qwen3.5-2B` | `thinking` (1024) | **0.0%** (0/18) | — | — | 1024.0 | 0.00 | — |
+
+**Итог 3-Arm Equal-Budget RLVR (`Qwen/Qwen3.5-2B`, 25 шагов, `G=4`, held-out `seed=2027`, 4ч 14м на `2×T4`):**
+
+| Вариант | Pass@1 (All) | Easy | Med | Hard (unseen) | Anti-Cheat Gap | Hack% | Loop% | Avg Toks | Pass/1k Tok | Runtime | Mean H |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`Arm 2: Dr.GRPO + DAPO + 80/20`** | **50.0%** | **83.3%** | **50.0%** | 16.7% | **6.5%** | **0.0%** | **0.0%** | **155.8** | **3.21** | **0.87 ms** | **0.192** |
+| `Base Qwen3.5-2B` | **50.0%** | 66.7% | 50.0% | 33.3% | 8.3% | 0.0% | 0.0% | 233.5 | 2.14 | 3.24 ms | 0.321 |
+| `Arm 1: Vanilla GRPO` | 44.4% | 66.7% | 33.3% | 33.3% | 16.7% | 5.6% | 5.6% | 328.1 | 1.35 | 176.7 ms | 0.457 |
+| `Arm 3: SAPO + Tree-GRPO` | 38.9% | 66.7% | 33.3% | 16.7% | 15.7% | 11.1% | 0.0% | 169.9 | 2.29 | 197.1 ms | 0.220 |
+
+- **Графики:** [`rlvr_ablation.png`](file:///c:/WorkSpace/LLM/cairn-org/cairn-posttrain/artifacts/cairn-motif-code-2b-rlvr/out/rlvr/rlvr_ablation.png) и [`entropy_diagnostics.png`](file:///c:/WorkSpace/LLM/cairn-org/cairn-posttrain/artifacts/cairn-motif-code-2b-rlvr/out/post_eval_merged/entropy_diagnostics.png).
+- **Урок для всех следующих RLVR-прогонов:** `Arm 2 (Dr.GRPO + DAPO + 80/20)` безоговорочно победил `Vanilla GRPO` (`-33%` токенов, `+50%` Pass/1k tok, `3.7×` быстрее код, `0%` хакинга, `+16.6%` на `easy`), **НО** обучение только на 12 задачах `[easy, medium]` с ранним штрафом длины просадило unseen `hard` — поэтому в `Motif-Rust` сразу используем **126+ задач + SFT-прогрев + 2-фазный `Long2Short` + `MGPO`**.
+
+### 5.3 `CAIRN-TR-2026-03` (`cairn-motif-rust` — Rust Baseline Showdown, `rustc 1.100.1 + clippy 0.1.100`)
+
+| Модель | Набор | N | Compile@1 | Pass@1 | Pass@1+R1 | ClippyClean | BC Err% | Type/Trait% | Avg Toks | Speed (T4) | Mean H |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Qwen/Qwen3.5-2B` | `MultiPL-E humaneval-rs` | 30 | 70.0% | **46.7%** | 50.0% | 70.0% | — | — | 156.9 | 16.2/s | 0.229 |
+| `Qwen/Qwen3.5-4B` *(FP16)* | `MultiPL-E humaneval-rs` | 30 | 83.3% | **63.3%** | **83.3%** | **83.3%** | 3.3% | 10.0% | 110.4 | 10.3/s | **0.121** |
+| **`Qwen/Qwen2.5-Coder-3B-Instruct`** | `MultiPL-E humaneval-rs` | 30 | **86.7%** | **76.7%** | **83.3%** | 70.0% | **0.0%** | 10.0% | **86.3** | **21.0/s** | 0.130 |
+| `Qwen/Qwen3.5-2B` | `Cairn Rust Systems` | 21 | 19.0% | **9.5%** | 9.5% | 9.5% | — | — | 436.5 | 16.9/s | 0.384 |
+| `Qwen/Qwen3.5-4B` *(FP16)* | `Cairn Rust Systems` | 21 | 23.8% | **14.3%** | **28.6%** | 9.5% | **19.1%** | **23.8%** | 602.3 | 10.7/s | 0.316 |
+| **`Qwen/Qwen2.5-Coder-3B-Instruct`** | `Cairn Rust Systems` | 21 | **28.6%** | **19.1%** | 23.8% | 9.5% | 23.8% | 52.4% | **283.3** | **21.2/s** | **0.179** |
+
+- **Следующие точки на графике (`TR-2026-03`):**
+  1. Домерить `openbmb/MiniCPM5-2B` и `Nanbeige/Nanbeige4.3-3B` на тех же 51 Rust-задачах (узнать реальную планку лидеров сводки Dec 2026 на Rust!).
+  2. Выбрать базу-победителя → прогнать **Stage A (`Strandset-Rust-v1` SFT)** → **Stage B (`Dr.GRPO + DAPO + 80/20 + MGPO + 2-phase Long2Short` RLVR на `MultiPL-E [30..155]`)** → замерить рывок на held-out `MultiPL-E [0..29]` + `Cairn Systems (21)` + полном `MultiPL-E (156)` в `FP16` и `GGUF Q4_K_M`!
