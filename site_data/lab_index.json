@@ -122,6 +122,15 @@
       "report_md": "https://github.com/Cairn-Artificial-intelligence/cairn-posttrain/blob/main/REPORT.md",
       "status": "in_progress",
       "stack": ["PyTorch", "PEFT", "DuckDB", "Parquet", "Kaggle 2xT4 CLI"]
+    },
+    {
+      "name": "cairn-motif-rust",
+      "url": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-rust",
+      "report_id": "CAIRN-TR-2026-03",
+      "report_json_raw": "https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-motif-rust/main/report.json",
+      "report_md": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-rust/blob/main/REPORT.md",
+      "status": "in_progress",
+      "stack": ["Rust 1.98", "Clippy", "PyTorch", "MultiPL-E", "Strandset-Rust-v1", "Colab T4 CLI"]
     }
   ]
 }
