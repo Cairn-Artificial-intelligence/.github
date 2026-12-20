@@ -62,14 +62,17 @@ Our model lineup scales by structural complexity — from razor-sharp domain spe
 | Project | Research Track | Stack | Latest Verified Result | Report |
 |---|---|---|---|---|
 | **[`cairn-arch`](https://github.com/Cairn-Artificial-intelligence/cairn-arch)** | Pre-Training Architecture & Optimizer Scaling (`50M → 150M`) | Pure JAX / Optax (`TPU v5e`) | `50M MuonH+mHC+Engram` (`1.5691 BPB`) beats vanilla `150M AdamW` (`1.8916 BPB`) at **4.5× fewer active params**; `MuonH` cuts `150M` loss by `-0.913 nats` at `2.6%` overhead | [`TR-2026-01`](https://github.com/Cairn-Artificial-intelligence/cairn-arch/blob/main/REPORT.md) |
-| **[`cairn-posttrain`](https://github.com/Cairn-Artificial-intelligence/cairn-posttrain)** | Anti-Cheat Fuzzing, Token-Entropy Diagnostics & Late-2026 RLVR | Pure PyTorch + DuckDB (`2×T4`) | Documented the **1024-token Overthinking Cliff** (`0/18` in thinking@1024), `8.3%` Anti-Cheat Gap on `Qwen3.5-2B`, and clean entropy separation; Staged `LFM3` + 3-Arm RLVR (`GRPO` vs `Dr.GRPO+DAPO+80/20` vs `SAPO+Tree-GRPO`) active | [`TR-2026-02`](https://github.com/Cairn-Artificial-intelligence/cairn-posttrain/blob/main/REPORT.md) |
+| **[`cairn-posttrain`](https://github.com/Cairn-Artificial-intelligence/cairn-posttrain)** | Anti-Cheat Fuzzing, Token-Entropy Diagnostics & Late-2026 RLVR | Pure PyTorch + DuckDB (`2×T4` CLI) | 3-architecture monotonic entropy–accuracy law verified (`Gemma 4 E2B` `83.3%`, `Qwen3.5-2B` `55.6%`, `LFM3-1.7B` `44.4%`); 3-Arm equal-budget RLVR (`GRPO` vs `Dr.GRPO+DAPO+80/20` vs `SAPO+Tree-GRPO`) active | [`TR-2026-02`](https://github.com/Cairn-Artificial-intelligence/cairn-posttrain/blob/main/REPORT.md) |
 
 ---
 
 ## Roadmap
 
+Full milestone specification & status matrix: **[`ROADMAP.md`](https://github.com/Cairn-Artificial-intelligence/.github/blob/main/ROADMAP.md)**
+
 - [x] **`CAIRN-TR-2026-01` (`cairn-arch`):** Equal-FLOPs `50M → 150M` scaling ladder on `FineWeb-Edu` (`TPU v5e-1`, 0 loss spikes).
-- [x] **`CAIRN-TR-2026-02` Round 1 (`cairn-posttrain`):** 18-task AST + fuzzing anti-cheat harness, DuckDB zero-extra-forward entropy profiler, Round-1 `Gemma 4 E2B` vs `Qwen3.5-2B` live baseline.
-- [ ] **`CAIRN-TR-2026-02` Round 2 (`cairn-posttrain`):** Complete 3-way late-2026 eval (`LFM3-1.7B`, `Qwen3.5-2B`, `Gemma 4 E2B`) + equal-budget 3-Arm RLVR ablation & held-out generalization.
-- [ ] **`Motif` First Weight Releases (`huggingface.co/CairnLab`):** `motif-code-2b` (RLVR-hardened Python/Algorithms) → **`motif-rust-1b` / `motif-rust-3b`** (compiler-verified Rust RLVR specialist with `cargo check` / `clippy` / borrow-checker reward engine).
-- [ ] **Web Portal (`cairnlab.cv`):** Live research reports, interactive token-entropy heatmaps, and open model cards synced from `site_data/lab_index.json` and `report.json`.
+- [x] **`CAIRN-TR-2026-02` Baseline (`cairn-posttrain`):** 18-task AST + fuzzing anti-cheat harness, DuckDB zero-extra-forward entropy profiler, verified 3-architecture showdown (`Gemma 4 E2B`, `Qwen3.5-2B`, `LFM3-1.7B`).
+- [ ] **Phase 1.1 — `Motif-Code-2B` (`CAIRN-TR-2026-02`):** Autonomous 3-Arm RLVR ablation on `Qwen3.5-2B` + held-out fuzz generalization + first weights on `huggingface.co/CairnLab`.
+- [ ] **Phase 1.2 — `Motif-Rust-2B/3B` (`cairn-motif-rust`):** Compiler-verified Rust RLVR specialist (`rustc`, `cargo test`, `cargo clippy -D warnings`, zero-`unsafe` reward engine).
+- [ ] **Phase 1.3 — `Motif-UI-2B/4B` (`cairn-motif-ui`):** Multimodal React/Tailwind specialist verified via `tsc` + `vite build` + headless Playwright visual/DOM/anti-slop checks.
+- [ ] **Phase 2 (`Chord-4B/9B`) → Phase 3 (`Cadenza-35B-A3B`):** Multi-domain hybrid-thinking distillation (`RW-OPD`), TRC/GPU grant applications, fused Pallas/Triton `mHC` kernel, and custom pre-training from scratch.
