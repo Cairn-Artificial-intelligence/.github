@@ -143,13 +143,14 @@
 
 | Модель | Набор | N | Compile@1 | Pass@1 | Pass@1+R1 | ClippyClean | BC Err% | Type/Trait% | Avg Toks | Speed (T4) | Mean H |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `Qwen/Qwen3.5-2B` | `MultiPL-E humaneval-rs` | 30 | 70.0% | **46.7%** | 50.0% | 70.0% | — | — | 156.9 | 16.2/s | 0.229 |
-| `Qwen/Qwen3.5-4B` *(FP16)* | `MultiPL-E humaneval-rs` | 30 | 83.3% | **63.3%** | **83.3%** | **83.3%** | 3.3% | 10.0% | 110.4 | 10.3/s | **0.121** |
-| **`Qwen/Qwen2.5-Coder-3B-Instruct`** | `MultiPL-E humaneval-rs` | 30 | **86.7%** | **76.7%** | **83.3%** | 70.0% | **0.0%** | 10.0% | **86.3** | **21.0/s** | 0.130 |
-| `Qwen/Qwen3.5-2B` | `Cairn Rust Systems` | 21 | 19.0% | **9.5%** | 9.5% | 9.5% | — | — | 436.5 | 16.9/s | 0.384 |
-| `Qwen/Qwen3.5-4B` *(FP16)* | `Cairn Rust Systems` | 21 | 23.8% | **14.3%** | **28.6%** | 9.5% | **19.1%** | **23.8%** | 602.3 | 10.7/s | 0.316 |
-| **`Qwen/Qwen2.5-Coder-3B-Instruct`** | `Cairn Rust Systems` | 21 | **28.6%** | **19.1%** | 23.8% | 9.5% | 23.8% | 52.4% | **283.3** | **21.2/s** | **0.179** |
+| `Qwen/Qwen3.5-2B` | `MultiPL-E humaneval-rs` | 30 | 70.0% | 46.7% | 50.0% | 70.0% | — | — | 156.9 | 16.2/s | 0.229 |
+| `openbmb/MiniCPM5-2B` *(FP16)* | `MultiPL-E humaneval-rs` | 30 | 66.7% | **63.3%** | **83.3%** | 60.0% | 3.3% | 30.0% | 180.9 | 11.7/s | 0.132 |
+| `Qwen/Qwen3.5-4B` *(FP16)* | `MultiPL-E humaneval-rs` | 30 | 83.3% | **63.3%** | **83.3%** | **83.3%** | 3.3% | **10.0%** | 110.4 | 10.3/s | **0.121** |
+| **`Qwen/Qwen2.5-Coder-3B-Instruct`** | `MultiPL-E humaneval-rs` | 30 | **86.7%** | **76.7%** | **83.3%** | 70.0% | **0.0%** | **10.0%** | **86.3** | **21.0/s** | 0.130 |
+| `Qwen/Qwen3.5-2B` | `Cairn Rust Systems` | 21 | 19.0% | 9.5% | 9.5% | **9.5%** | — | — | 436.5 | 16.9/s | 0.384 |
+| `openbmb/MiniCPM5-2B` *(FP16)* | `Cairn Rust Systems` | 21 | 19.1% | 9.5% | 9.5% | **9.5%** | **4.8%** | 57.1% | 322.0 | 11.9/s | **0.127** |
+| `Qwen/Qwen3.5-4B` *(FP16)* | `Cairn Rust Systems` | 21 | 23.8% | 14.3% | **28.6%** | **9.5%** | 19.1% | **23.8%** | 602.3 | 10.7/s | 0.316 |
+| **`Qwen/Qwen2.5-Coder-3B-Instruct`** | `Cairn Rust Systems` | 21 | **28.6%** | **19.1%** | 23.8% | **9.5%** | 23.8% | 52.4% | **283.3** | **21.2/s** | 0.179 |
 
-- **Следующие точки на графике (`TR-2026-03`):**
-  1. Домерить `openbmb/MiniCPM5-2B` и `Nanbeige/Nanbeige4.3-3B` на тех же 51 Rust-задачах (узнать реальную планку лидеров сводки Dec 2026 на Rust!).
-  2. Выбрать базу-победителя → прогнать **Stage A (`Strandset-Rust-v1` SFT)** → **Stage B (`Dr.GRPO + DAPO + 80/20 + MGPO + 2-phase Long2Short` RLVR на `MultiPL-E [30..155]`)** → замерить рывок на held-out `MultiPL-E [0..29]` + `Cairn Systems (21)` + полном `MultiPL-E (156)` в `FP16` и `GGUF Q4_K_M`!
+- **Выбор базы-победителя для `Motif-Rust-3B`:** **`Qwen/Qwen2.5-Coder-3B-Instruct`** выиграла по всем ключевым осям (#1 `MultiPL-E` `76.7%`, #1 `Cairn Systems` `19.1%`, #1 скорость `21.0 tok/s`, #1 компактность `86.3 tok`, `Q4_K_M 1.85 GB + 153 MiB Q8_0 KV @ 8K` в 4 GB VRAM, нативный `llama.cpp`, доказанный потолок `VibeThinker-3B`). `MiniCPM5-2B` отлично показал себя на `MultiPL-E+R1` (`83.3%`) и borrow-checker (`4.8%`), но просел на `Cairn Systems` (`9.5%`, 0/19 починок) и в 2× медленнее на T4 из-за 42 слоёв.
+- **Текущий шаг (`TR-2026-03`):** запущен **Stage A (`Strandset-Rust-v1` safe-Rust SFT, 400 шагов = 3,200 примеров + Pass@1 dev-селекция + Top-2 LoRA merging + слепой тест)** на Kaggle `2×T4` (`matthewaiml/cairn-motif-rust-3b-sft`); параллельно докручивается `Nanbeige4.3-3B` как верхний научный потолок `≤5B`.
