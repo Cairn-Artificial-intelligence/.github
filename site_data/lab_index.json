@@ -70,8 +70,8 @@
       "title": "Motif-Rust-3B (Compiler-Verified Rust RLVR)",
       "repo": "cairn-motif-rust",
       "report_id": "CAIRN-TR-2026-03",
-      "status": "in_progress",
-      "summary": "Stage A SFT + Stage B Compiler-in-the-Loop RLVR + Stage C Full 156/156 MultiPL-E & GGUF export complete: 68.6% Full 156 Pass@1 (+7.1 pp), 86.7% Blind [0..29] Pass@1 (100.0% Compile@1 & ClippyClean), Systems Compile 2.0x (57.1%), ClippyClean 4.0x (38.1%), BC Err 5x lower (4.8%), Tokenization Parity 3/3 PASS; running RTX 3050m QR_q bench before HF release."
+      "status": "completed",
+      "summary": "Verified end-to-end (FP16 + RTX 3050m 4GB): 68.6% Full 156 MultiPL-E Pass@1 (+7.1 pp), 100% Blind Compile@1, Tokenization Parity 3/3 PASS. Local RTX 3050m Q6_K (2.36 GiB, 0.0 MiB Shared spillover): 90.0% Blind Pass@1, 66.7% Systems Compile@1 (2.33x), 61.4-76.4 tok/s; Q4_K_M (1.80 GiB): 83.3% Blind Pass@1 (QR_q 96.2%), 76.8-96.7 tok/s."
     },
     {
       "phase": "1.3",
@@ -129,8 +129,8 @@
       "report_id": "CAIRN-TR-2026-03",
       "report_json_raw": "https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-motif-rust/main/report.json",
       "report_md": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-rust/blob/main/REPORT.md",
-      "status": "in_progress",
-      "stack": ["Rust 1.100", "Clippy", "PyTorch", "MultiPL-E", "Strandset-Rust-v1", "Colab T4 + Kaggle 2xT4 CLI"]
+      "status": "verified",
+      "stack": ["Rust 1.100", "Clippy", "PyTorch", "MultiPL-E", "Strandset-Rust-v1", "llama.cpp CUDA 13.5", "RTX 3050m 4GB"]
     }
   ]
 }
