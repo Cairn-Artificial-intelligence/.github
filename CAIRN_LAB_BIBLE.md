@@ -2,7 +2,7 @@
 
 > **Статус:** Живой рабочий документ (Single Source of Truth).  
 > **Правило для агента:** Перечитывать этот файл после любого `/compact` или старта новой сессии и обновлять после каждого завершённого эксперимента, релиза или архитектурного решения.  
-> **Обновлено:** 2026-12-20  
+> **Обновлено:** 2026-12-21  
 > **Ссылки:** Сайт [cairnlab.cv](https://cairnlab.cv) · GitHub [Cairn-Artificial-intelligence](https://github.com/Cairn-Artificial-intelligence) · Hugging Face [CairnLab](https://huggingface.co/CairnLab)
 
 ---
@@ -161,4 +161,11 @@
 - **Прорыв Stage A → Stage B (`matthewaiml/cairn-motif-rust-3b-sft` + `cairn-motif-rust-3b-rlvr`):**
   - На 100% слепом `MultiPL-E humaneval-rs` (`0..29`): Stage A поднял Pass@1 с `76.7% → 86.7%` (`+10.0 п.п.`, `+23.4 п.п.` выше `Qwen3.5-4B` и `MiniCPM5-2B`), а Stage B довёл **Compile@1 и ClippyClean до абсолютных `100.0%` (`30/30`)** при сжатии энтропии (`0.196 → 0.177`).
   - На 100% слепом `Cairn Systems`: Compile@1 вырос ровно в **`2.0×`** (`28.6% → 57.1%`), `ClippyClean` — ровно в **`4.0×`** (`9.5% → 38.1%`), borrow-checker ошибки упали в **`5×`** (`23.8% → 4.8%`). Честный вывод для `v2`: чтобы перевести оставшиеся 10 компилируемых `test_fail` системных задач в `PASS`, в следующей итерации нужны более длинный Systems-RLVR и синтетические пары «test-panic → фикс».
-- **Текущий шаг (`TR-2026-03` Stage C Release):** запущен финальный прогон **`matthewaiml/cairn-motif-rust-3b-release`** — полный `156/156` официальный `MultiPL-E humaneval-rs` (`Base` vs `Stage A SFT` vs `Stage B RLVR`) + экспорт **`motif-rust-3b-Q4_K_M.gguf` (`~1.85 GB`)** и **`motif-rust-3b-Q6_K.gguf` (`~2.46 GB`)** + `Modelfile` + **обязательный `Tokenization Parity Test`** (остаток GPU-квоты после релиза `~4.9h`). Далее — локальный замер на `RTX 3050m 4 GB` (`Dedicated + Shared VRAM`, `tok/s`, `QR_q`) и публикация **`CairnLab/motif-rust-3b`** на Hugging Face!
+- **Текущий шаг (`TR-2026-03` Stage C Release — ЗАВЕРШЁН `4220.3s` на Kaggle `2×T4`, остаток GPU `3.32h / 30.00h`):**
+  - **Полный официальный `nuprl/MultiPL-E` (`humaneval-rs`, `N = 156`, FP16, `repair=0`):**
+    - `Qwen2.5-Coder-3B-Instruct (Base)`: Full `156` Pass@1 **`61.5%`** (`96/156`, Comp `85.9%`, Clippy `71.8%`), Blind `[0..29]` `76.7%` (Comp `86.7%`), Dev `[30..45]` `68.8%`, `[46..155]` `56.4%`, `109.2 tok`.
+    - `Motif-Rust-3B (Stage A SFT — 100% слепой на всех 156)`: Full `156` Pass@1 **`63.5%`** (`99/156`, `+2.0`, Comp `82.0%`, Clippy `77.6%`), Blind `[0..29]` **`86.7%`** (`+10.0`), Dev `[30..45]` **`81.2%`** (`+12.4`), `[46..155]` `54.5%`, **`75.1 tok`** (`-31.2%`).
+    - **`Motif-Rust-3B (Stage B RLVR — Release)`**: Full `156` Pass@1 **`68.6%`** (`107/156`, **`+7.1 п.п.`** к Base, **`+5.1 п.п.`** к SFT; Comp **`88.5%`**, Clippy **`81.4%`** `+9.6 п.п.`), Blind `[0..29]` **`86.7%`** / **`100.0%` (`30/30`) Compile@1 & ClippyClean**, Dev `[30..45]` **`81.2%`**, RLVR-train `[46..155]` `61.8%`, `79.4 tok` (`-27.3%`), `H = 0.199` (сжата с `0.217`).
+  - **Экспорт под домашние ПК + верификация:** `motif-rust-3b-Q4_K_M.gguf` (**`1.80 GiB`** / `1,929,911,008 B`), `motif-rust-3b-Q6_K.gguf` (**`2.36 GiB`** / `2,538,167,008 B`), **`Tokenization Parity Test` = `3/3 PASS (all_passed=True)`**.
+  - **Важное юридическое уточнение (проверено через HF API):** база `Qwen/Qwen2.5-Coder-3B-Instruct` распространяется под **`qwen-research`** (некоммерческая исследовательская лицензия, в отличие от Apache-2.0 у 0.5B/1.5B/7B). В Model Card `CairnLab/motif-rust-3b` указываем `license: other` / `license_name: qwen-research` (наш код и харнес — Apache-2.0). Для будущих коммерческих Apache-2.0 релизов держим в фокусе `MiniCPM5-2B` / `Qwen3.5-4B` / `Qwen2.5-Coder-1.5B/7B`.
+  - **Прямо сейчас:** качаем оба GGUF локально → прогоняем на реальной `RTX 3050m 4 GB` (`llama.cpp b13559 CUDA 13.5`: Peak Dedicated + Windows Shared VRAM, `tok/s`, N-gram speculation, `Quantization Retention QR_q` на слепом `MultiPL-E [0..29]`) → публикуем **`CairnLab/motif-rust-3b`** на Hugging Face!

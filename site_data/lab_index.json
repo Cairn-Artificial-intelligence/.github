@@ -67,11 +67,11 @@
       "phase": "1.2",
       "id": "motif-rust",
       "family": "motif",
-      "title": "Motif-Rust-2B/3B (Compiler-Verified Rust RLVR)",
+      "title": "Motif-Rust-3B (Compiler-Verified Rust RLVR)",
       "repo": "cairn-motif-rust",
       "report_id": "CAIRN-TR-2026-03",
       "status": "in_progress",
-      "summary": "Real rustc/clippy-driver JSON verifier live; 3 Qwen baselines complete + benchmarking MiniCPM5-2B & Nanbeige4.3-3B before 2-stage Strandset SFT + MGPO/Long2Short RLVR."
+      "summary": "Stage A SFT + Stage B Compiler-in-the-Loop RLVR + Stage C Full 156/156 MultiPL-E & GGUF export complete: 68.6% Full 156 Pass@1 (+7.1 pp), 86.7% Blind [0..29] Pass@1 (100.0% Compile@1 & ClippyClean), Systems Compile 2.0x (57.1%), ClippyClean 4.0x (38.1%), BC Err 5x lower (4.8%), Tokenization Parity 3/3 PASS; running RTX 3050m QR_q bench before HF release."
     },
     {
       "phase": "1.3",
