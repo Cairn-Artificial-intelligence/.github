@@ -153,6 +153,15 @@
       "stack": ["TypeScript 5.9", "Vite 6", "React 19", "Playwright Core (Chrome)", "WCAG AA", "Pytest"]
     },
     {
+      "name": "cairn-motif-4b",
+      "url": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-4b",
+      "report_id": "CAIRN-TR-2026-05",
+      "report_json_raw": "https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-motif-4b/main/report.json",
+      "report_md": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-4b/blob/main/REPORT.md",
+      "status": "pipeline_verified",
+      "stack": ["Qwen3.5-4B (Apache-2.0)", "all-linear GatedDeltaNet LoRA", "KodCode-R1 + smoltalk2", "OPSD + ROSD", "Anti-Stub Gate"]
+    },
+    {
       "name": "cairn-slate",
       "url": "https://github.com/Cairn-Artificial-intelligence/cairn-slate",
       "report_md": "https://github.com/Cairn-Artificial-intelligence/cairn-slate/blob/main/README.md",
