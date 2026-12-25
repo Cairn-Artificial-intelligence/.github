@@ -2,7 +2,7 @@
 
 > **Статус:** Живой рабочий документ (Single Source of Truth).  
 > **Правило для агента:** Перечитывать этот файл после любого `/compact` или старта новой сессии и обновлять после каждого завершённого эксперимента, релиза или архитектурного решения.  
-> **Обновлено:** 2026-12-21  
+> **Обновлено:** 2026-12-25  
 > **Ссылки:** Сайт [cairnlab.cv](https://cairnlab.cv) · GitHub [Cairn-Artificial-intelligence](https://github.com/Cairn-Artificial-intelligence) · Hugging Face [CairnLab](https://huggingface.co/CairnLab)
 
 ---
@@ -184,19 +184,29 @@
   - **Финальный шаг `TR-2026-03` & `03B` ВЫПОЛНЕН:**
     - Написана и опубликована честная исследовательская бумага **`CAIRN-TR-2026-03B`** ([`cairn-motif-rust/PAPER_POSTMORTEM.md`](file:///c:/WorkSpace/LLM/cairn-org/cairn-motif-rust/PAPER_POSTMORTEM.md)) с разбором 5 ошибок обучения (`v1` non-thinking + `v2` small-pool self-distillation collapse + отсутствие replay/identity), точной узкой областью применимости `v1` и новым стандартом 2026.
     - Оба обученных артефакта публикуются на Hugging Face: **`CairnLab/motif-rust-3b`** (`v1` `Q6_K` + `Q4_K_M` + LoRA + `v2` ablation + `POSTMORTEM_PAPER.md`) и **`CairnLab/motif-code-2b-rlvr`** (`Arm 2 Dr.GRPO+DAPO+80/20` Apache-2.0 LoRA).
-- **Новый приоритет #1 — `Motif-4B` Thinking (`cairn-motif-4b`, `Qwen/Qwen3.5-4B`, Apache-2.0, `CAIRN-TR-2026-05` — ПАЙПЛАЙН СОБРАН И ВЕРИФИЦИРОВАН):**
-  - **Репозиторий:** [`Cairn-Artificial-intelligence/cairn-motif-4b`](https://github.com/Cairn-Artificial-intelligence/cairn-motif-4b) (`6/6` pytest + живой streaming-тест всех 5 открытых HF источников с `47%–100%` zero-truncation accept!).
-  - **Выбранная база (утверждено пользователем, проверено по `config.json` + `chat_template.jinja`):** **`Qwen/Qwen3.5-4B`** (`Apache-2.0`, `32` слоя = `24 × linear_attention` GatedDeltaNet + `8 × full_attention` GQA, `4 KV-головы`, `32 KiB/ток` KV, грузим text-only через `AutoModelForCausalLM`, `target_modules="all-linear"` чтобы LoRA покрывала ВСЕ 24 GatedDeltaNet + 8 GQA + MLP, `llama.cpp b13559` поддерживает `qwen35` нативно, `Q4_K_M ~2.7 GiB` влезает в `4 GB VRAM`!).
+- **Новый приоритет #1 — `Motif-4B` Thinking (`cairn-motif-4b`, `Qwen/Qwen3.5-4B`, Apache-2.0, `CAIRN-TR-2026-05` — ЛОКАЛЬНЫЙ ГЕЙТ И БЕЙЗЛАЙНЫ ГОТОВЫ, ОБУЧЕНИЕ `motif-4b-v2` В ПРОЦЕССЕ):**
+  - **Репозиторий:** [`Cairn-Artificial-intelligence/cairn-motif-4b`](https://github.com/Cairn-Artificial-intelligence/cairn-motif-4b) (`7/7` pytest + живой streaming-тест всех 5 открытых HF источников с `47%–100%` zero-truncation accept; `4,000` train / `100` val, `94.95%` `<think>`).
+  - **Выбранная база (утверждено пользователем, проверено по `config.json` + `chat_template.jinja`):** **`Qwen/Qwen3.5-4B`** (`Apache-2.0`, `32` слоя = `24 × linear_attention` GatedDeltaNet + `8 × full_attention` GQA, `4 KV-головы`, `32 KiB/ток` KV, грузим text-only через `AutoModelForCausalLM`, `target_modules="all-linear"` чтобы LoRA покрывала ВСЕ 24 GatedDeltaNet + 8 GQA + MLP, `llama.cpp b13559` поддерживает `qwen35` нативно).
+  - **Подтверждённый локальный `RTX 3050m 4 GB` Pre-Training Gate (`unsloth/Qwen3.5-4B-GGUF` `Q4_K_M`, `2.553 GiB`, `llama.cpp b13559 CUDA 13.5`):**
+    - Standalone `4K Q8_0 KV`: **`3,492 MiB`** Peak Dedicated, **`87.2 MiB` Shared Δ (`true_full_gpu=true`)**, `35.3 tok/s` (`209.3` prefill).
+    - Standalone `8K Q8_0 KV`: **`3,709 MiB`** Peak Dedicated, **`86.0 MiB` Shared Δ (`true_full_gpu=true`)**, **`51.1 tok/s`** (`106.2` prefill).
+    - `8K Q8_0 KV` + параллельный headless Chrome (`cairn-motif-ui`): `3,768 MiB` Peak Dedicated, **`205.2 MiB` Shared Δ (`true_full_gpu=false`, конкуренция за 4 GB с Chrome)**, `29.2 tok/s`.
+  - **Базовые слепые прогоны (без system prompt):**
+    - 6-probe Blind Thinking Retention: Colab `FP16` = **`33.3%` (`2/6`)**, `think=100%`; локальный `Q4_K_M` = **`33.3%` (`2/6`, `QR_q = 100.0%`, `Δ = 0.0 п.п.`)**, `think=83.3%` (на Rust проба съела `6,979` симв. в `<think>` → `answer_chars=0`), `stub_clean=100%`, `37.2 tok/s`.
+    - Инженерные уроки T4 (`sm_75`): словарь `248,320` требовал `~9 GiB` FP32-логитов — закрыто точным чанковым LM-head CE/OPSD ([`chunked_loss.py`](file:///c:/WorkSpace/LLM/cairn-org/cairn-motif-4b/src/motif_4b/chunked_loss.py), `36×` экономия, пик **`10.86 / 15.36 GiB`**); `fla-core` Triton `backward` намертво виснет на Turing `sm_75` — отключён, чистый PyTorch + `micro_batch_size=2` идёт `~175s/шаг`.
   - **Новый промышленный рецепт обучения v2026 (отказ от костылей на 62 примерах):**
-    1. **Stage 1 (`scripts/build_thinking_dataset.py` + `scripts/train_sft_qwen35.py`, `12k–20k` примеров):** живой 75/25 бленд `KodCode/KodCode-V1-SFT-R1` (`45%`, `r1_correctness=True`) + `smoltalk2 Mid/Nemotron-R1` (`30%`) + `smoltalk2 multi_turn_reasoning_if_think` (`10%`) + `smoltalk2 multilingual8_Qwen3_32B_think` (`7%`) + `Vikhrmodels/GrandMaster-PRO-MAX (ru)` (`5%`) + `cairn_identity_craft` (`3%`, RU+EN Cairn identity + zero-stub multi-turn Flappy Bird/React/Rust). Нулевое обрезание внутри `</think>`, жёсткий `anti_stub.py` фильтр (`// TODO`, `// Добавьте код здесь`, Alibaba leak).
-    2. **Stage 2 (`scripts/train_opsd_qwen35.py` — `OPSD + ROSD`):** одна и та же `Qwen3.5-4B` работает учеником $\pi_{\text{student}}(y|x)$ и привилегированным учителем $\pi_{\text{teacher}}(y|x,h)$ с эталонной трассой $h$ в контексте → плотный по-токенный reverse-KL + ROSD reflective masking (сохраняет backtracking внутри `<think>`, плотно правит ответ и точки расхождения).
-    3. **Stage 3 (`scripts/eval_motif_4b.py` + Playwright/Compiler RLVR + `export_gguf_qwen35.py`):** честное сравнение против **базовой `Qwen/Qwen3.5-4B` с включённым `<think>` (`4096` tok)** + проверка на `RTX 3050m 4 GB` (`Q4_K_M`, `0.0 MiB` Shared swap).
+    1. **Stage 1 (`scripts/build_thinking_dataset.py` + `scripts/train_sft_qwen35.py`):** живой 75/25 бленд `KodCode/KodCode-V1-SFT-R1` (`45%`, `r1_correctness=True`) + `smoltalk2 Mid/Nemotron-R1` (`30%`) + `smoltalk2 multi_turn_reasoning_if_think` (`10%`) + `smoltalk2 multilingual8_Qwen3_32B_think` (`7%`) + `Vikhrmodels/GrandMaster-PRO-MAX (ru)` (`5%`) + `cairn_identity_craft` (`3%`, blind-disjoint RU+EN Cairn identity + «Змейка»/Counter/`RingBuffer`). Нулевое обрезание внутри `</think>`, жёсткий `anti_stub.py` фильтр. Активный прогон Colab T4 `motif-4b-v2`: `40` шагов (`--save-every 20`); готовый 12ч Kaggle T4 раннер: `8k` / `180` шагов.
+    2. **Stage 2 (`scripts/train_opsd_qwen35.py` — `OPSD + ROSD`):** одна и та же `Qwen3.5-4B` работает учеником $\pi_{\text{student}}(y|x)$ и привилегированным учителем $\pi_{\text{teacher}}(y|x,h)$ с эталонной трассой $h$ в контексте → плотный по-токенный reverse-KL + ROSD reflective masking.
+    3. **Stage 3 (`scripts/eval_motif_4b.py` + Playwright/Compiler RLVR + `export_gguf_qwen35.py`):** честное сравнение против **базовой `Qwen/Qwen3.5-4B` с включённым `<think>`** + проверка на `RTX 3050m 4 GB`.
 
-### 5.4 `CAIRN-TR-2026-04` (`cairn-motif-ui` — Phase 1.3 `Motif-UI-4B` Harness VERIFIED)
-- **Репозиторий:** [`Cairn-Artificial-intelligence/cairn-motif-ui`](https://github.com/Cairn-Artificial-intelligence/cairn-motif-ui) (`986e3bc`, Apache-2.0).
-- **Стек верификатора:** строгий `tsc 5.9.3` + `Vite 6.4.6` + `playwright-core` поверх локального Google Chrome `145` (без скачивания браузеров), Desktop `1440×900` + Mobile `390×844` overflow-гейт, вычисленный контраст WCAG 2.1 AA (включая `oklch()` / `light-dark()` canvas-фолбэк), семантическая a11y, доказательный anti-slop аудит и **`137` интерактивных Playwright-проверок** (включая `<dialog>` `Escape` + `returnValue`, сортировку, валидацию форм, `aria-live`).
-- **Верификация (`22/22` pytest за `51.27s`):** **`12/12` эталонных React+TS решений набрали `1.0000`** (`26.56s` в batch-режиме = `2.21s/задачу`), **`6/6` негативных детекторов** поймали TS-ошибку, мобильный overflow, низкий контраст, JS-краш при маунте, AI-слоп и a11y-дефекты.
-- **Следующий шаг:** базовый шоудаун Apache-2.0 мультимодальных баз `≤4B` (`Qwen/Qwen3.5-4B`, `google/gemma-4-E2B-it`, `google/gemma-4-E4B-it`) через `scripts/eval_ui.py`.
+### 5.4 `CAIRN-TR-2026-04` (`cairn-motif-ui` — Phase 1.3 `Motif-UI-4B` Harness + FIRST `Qwen3.5-4B-Q4_K_M` Baseline COMPLETE)
+- **Репозиторий:** [`Cairn-Artificial-intelligence/cairn-motif-ui`](https://github.com/Cairn-Artificial-intelligence/cairn-motif-ui) (`Apache-2.0`).
+- **Стек верификатора:** строгий `tsc 5.9.3` + `Vite 6.4.6` + `playwright-core` поверх локального Google Chrome `145` (без скачивания браузеров), Desktop `1440×900` + Mobile `390×844` overflow-гейт, вычисленный контраст WCAG 2.1 AA (включая `oklch()` / `light-dark()` canvas-фолбэк), семантическая a11y, доказательный anti-slop аудит и **`137` интерактивных Playwright-проверок**.
+- **Эталон (`22/22` pytest за `51.27s`):** **`12/12` эталонных React+TS решений набрали `1.0000`** (`26.56s` batch = `2.21s/задачу`), **`6/6` негативных детекторов** сработали.
+- **Первый реальный локальный бейзлайн (`motif-ui-20261225T083421Z`, `Qwen3.5-4B-Q4_K_M`, `8K Q8_0 KV`, `--reasoning-budget -1`, `4096` tok, `repair_turns=1`):**
+  - **Raw:** `Pass@1 = 0.0%` (`0/12`), `TSC/Build = 33.3%`, `Runtime/WCAG = 25.0%`, `Resp/Anti-Slop = 33.3%`, `A11y/Behavior = 0.0%`, **`Mean Reward = 0.2250`** (`4,039.2` ср. токенов — передумывание).
+  - **`+R1` (1 шаг `tsc + Playwright` фидбека):** `Pass = 0.0%`, **`TSC/Build/Runtime/Resp/WCAG/Anti-Slop = 66.7%` (`8/12`, `2×`)**, **`A11y = 50.0%`**, `Behavior = 8.3%`, **`Mean Reward = 0.5625` (`+0.3375`, `2.5×`)**. Отличный плотный сигнал для будущего RLVR `Motif-UI-4B`!
+- **Следующий шаг:** прогнать на том же 12-задачном харнесе `google/gemma-4-E2B-it` / `google/gemma-4-E4B-it` и `CairnLab/motif-4b` (а также замерить `--reasoning-budget 1024`).
 
 ### 5.5 `Cairn Slate` (`cairn-slate` — Нативный Rust-клиент под `4 GB VRAM` VERIFIED)
 - **Репозиторий:** [`Cairn-Artificial-intelligence/cairn-slate`](https://github.com/Cairn-Artificial-intelligence/cairn-slate) (`fe092e7`, Apache-2.0).
