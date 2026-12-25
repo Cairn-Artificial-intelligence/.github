@@ -1,13 +1,15 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
+  "updated_date": "2026-12-25",
   "organization": {
     "name": "Cairn Artificial Intelligence",
     "short_name": "Cairn",
-    "tagline": "High-density compact architectures, verifiable post-training, and honest empirical benchmarks.",
+    "tagline": "Compact local models, compiler- and browser-verified post-training, and honest benchmarks on consumer 4 GB GPUs.",
     "website": "https://cairnlab.cv",
     "github": "https://github.com/Cairn-Artificial-intelligence",
     "huggingface": "https://huggingface.co/CairnLab",
     "roadmap_md": "https://github.com/Cairn-Artificial-intelligence/.github/blob/main/ROADMAP.md",
+    "site_content_guide_md": "https://github.com/Cairn-Artificial-intelligence/.github/blob/main/SITE_CONTENT_GUIDE.md",
     "assets": {
       "banner": "profile/assets/cairn-banner.webp",
       "logo": "profile/assets/cairn-logo.jpg"
@@ -19,17 +21,17 @@
       "name": "Motif",
       "tier": 1,
       "scale_range": "0.5B - 4B",
-      "positioning": "Compact domain-specialized models engineered for local deployment and compiler/fuzzer/browser-verifiable precision.",
-      "naming_examples": ["motif-code-2b", "motif-rust-2b", "motif-rust-3b", "motif-ui-2b"],
+      "positioning": "Compact domain-focused models verified with real compilers, fuzzers, and headless browsers for local consumer GPUs.",
+      "naming_examples": ["motif-code-2b-rlvr", "motif-rust-3b", "motif-4b", "motif-ui-4b"],
       "logo": "profile/assets/motif.jpg",
-      "status": "in_development"
+      "status": "active"
     },
     {
       "id": "chord",
       "name": "Chord",
       "tier": 2,
       "scale_range": "4B - 14B",
-      "positioning": "Multi-task hybrid-thinking reasoning models trained via budget-matched RLVR and Sequential RW-OPD.",
+      "positioning": "Planned multi-domain reasoning models combining Motif specialists via Sampled OPD / HI-OPD and Dr.GRPO + CIPS RLVR.",
       "naming_examples": ["chord-4b", "chord-9b"],
       "logo": "profile/assets/chord.jpg",
       "status": "planned"
@@ -38,11 +40,124 @@
       "id": "cadenza",
       "name": "Cadenza",
       "tier": 3,
-      "scale_range": "30B+ / MoE",
-      "positioning": "Frontier multi-stream architectures combining MuonH optimization, fused Pallas/Triton mHC routing, and Engram conditional memory.",
+      "scale_range": "Pre-training R&D (30B+ / MoE target)",
+      "positioning": "Custom architecture research combining MuonH, 4-stream mHC, Engram O(1) memory, and Elastic Latent Recurrence (K=1..4).",
       "naming_examples": ["cadenza-35b-a3b"],
       "logo": "profile/assets/cadenza.jpg",
       "status": "research"
+    }
+  ],
+  "hf_models": [
+    {
+      "id": "CairnLab/motif-rust-3b",
+      "url": "https://huggingface.co/CairnLab/motif-rust-3b",
+      "family": "motif",
+      "base_model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+      "weights_license": "qwen-research (non-commercial research)",
+      "code_license": "apache-2.0",
+      "artifacts": ["motif-rust-3b-Q6_K.gguf (2.36 GiB, recommended)", "motif-rust-3b-Q4_K_M.gguf (1.80 GiB, fast)", "v1 LoRA", "v2 ablation (archived, not promoted)"],
+      "headline_metrics": {
+        "multipl_e_full_156_fp16_pass1_pct": 68.6,
+        "multipl_e_blind_30_fp16_compile1_pct": 100.0,
+        "multipl_e_blind_30_q6k_pass1_pct": 90.0,
+        "rustevo2_blind_50_q6k_raw_pass1_pct": 66.0,
+        "rustevo2_blind_50_q6k_r1_pass1_pct": 74.0,
+        "systems_blind_21_q6k_compile1_pct": 66.7,
+        "systems_blind_21_q6k_pass1_pct": 14.3,
+        "rtx3050m_q6k_peak_mib": 3477,
+        "rtx3050m_q6k_shared_delta_mib": 0.0,
+        "rtx3050m_q6k_decode_tok_s": 61.4
+      },
+      "status": "published"
+    },
+    {
+      "id": "CairnLab/motif-code-2b-rlvr",
+      "url": "https://huggingface.co/CairnLab/motif-code-2b-rlvr",
+      "family": "motif",
+      "base_model": "Qwen/Qwen3.5-2B",
+      "weights_license": "apache-2.0",
+      "code_license": "apache-2.0",
+      "artifacts": ["Arm 2 Dr.GRPO + DAPO + 80/20 LoRA adapter"],
+      "headline_metrics": {
+        "heldout_18_pass1_pct": 50.0,
+        "easy_pass1_pct": 83.3,
+        "hard_unseen_pass1_pct": 16.7,
+        "avg_tokens": 155.8,
+        "pass_per_1k_tok": 3.21,
+        "hack_pct": 0.0,
+        "loop_pct": 0.0
+      },
+      "status": "published"
+    }
+  ],
+  "hf_datasets": [
+    {
+      "id": "CairnLab/cairn-verifiable-eval-traces",
+      "url": "https://huggingface.co/datasets/CairnLab/cairn-verifiable-eval-traces",
+      "format": "Parquet",
+      "summary": "Evaluation traces with per-token Shannon entropy and anti-cheat fuzzing breakdowns."
+    }
+  ],
+  "hf_spaces": [
+    {
+      "id": "CairnLab/entropy-explorer",
+      "url": "https://huggingface.co/spaces/CairnLab/entropy-explorer",
+      "summary": "Interactive browser explorer for token Shannon entropy diagnostics."
+    },
+    {
+      "id": "CairnLab/README",
+      "url": "https://huggingface.co/CairnLab",
+      "summary": "CairnLab Hugging Face organization profile card."
+    }
+  ],
+  "papers": [
+    {
+      "report_id": "CAIRN-TR-2026-01",
+      "title": "Equal-FLOPs Pre-Training Scaling of MuonH, 4-Stream mHC, and Engram Conditional Memory (50M -> 150M)",
+      "status": "published",
+      "url": "https://github.com/Cairn-Artificial-intelligence/cairn-arch/blob/main/REPORT.md",
+      "raw_json": "https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-arch/main/report.json"
+    },
+    {
+      "report_id": "CAIRN-TR-2026-02",
+      "title": "Anti-Cheat Fuzzing, Token-Entropy Diagnostics & Budget-Matched RLVR for Compact Models (1.7B-2B Class)",
+      "status": "published",
+      "url": "https://github.com/Cairn-Artificial-intelligence/cairn-posttrain/blob/main/REPORT.md",
+      "raw_json": "https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-posttrain/main/report.json"
+    },
+    {
+      "report_id": "CAIRN-TR-2026-03",
+      "title": "Motif-Rust: Compiler-Verified Compact Rust Specialists (2B-4B)",
+      "status": "published",
+      "url": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-rust/blob/main/REPORT.md",
+      "raw_json": "https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-motif-rust/main/report.json"
+    },
+    {
+      "report_id": "CAIRN-TR-2026-03B",
+      "title": "When Domain Compression Breaks General Reasoning: An Empirical Post-Mortem of Small-Budget Rust Post-Training",
+      "status": "published",
+      "url": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-rust/blob/main/PAPER_POSTMORTEM.md",
+      "hf_url": "https://huggingface.co/CairnLab/motif-rust-3b/blob/main/POSTMORTEM_PAPER.md"
+    },
+    {
+      "report_id": "CAIRN-TR-2026-04",
+      "title": "Motif-UI: Compiler- & Browser-Verified Frontend Suite for Compact Multimodal Models (2B-4B)",
+      "status": "harness_and_baseline_complete",
+      "url": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-ui/blob/main/REPORT.md",
+      "raw_json": "https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-motif-ui/main/report.json"
+    },
+    {
+      "report_id": "CAIRN-TR-2026-05",
+      "title": "Motif-4B Thinking (Qwen3.5-4B Apache-2.0 + 75/25 Frontier <think> SFT + OPSD)",
+      "status": "stage1_complete_kaggle_12h_ready",
+      "url": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-4b/blob/main/REPORT.md",
+      "raw_json": "https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-motif-4b/main/report.json"
+    },
+    {
+      "report_id": "CAIRN-TR-2026-06",
+      "title": "Cadenza v2: Elastic Latent Recurrence (K=1..4), Depth Self-Distillation & Entropy-Guided Depth Routing",
+      "status": "code_ready_awaiting_tpu",
+      "url": "https://github.com/Cairn-Artificial-intelligence/cairn-arch"
     }
   ],
   "roadmap_milestones": [
@@ -51,68 +166,77 @@
       "id": "autonomous-infra",
       "title": "Autonomous Multi-Cloud CLI/MCP Compute",
       "status": "completed",
-      "summary": "Kaggle 2xT4 CLI runner + WSL2 Google Colab CLI & official colab-mcp live and verified end-to-end; Modal serverless GPU application submitted."
+      "summary": "Kaggle 2xT4 / TPU v5e-8 CLI and WSL2 Google Colab CLI + colab-mcp operational; Modal application pending review."
     },
     {
       "phase": "1.1",
       "id": "motif-code-2b",
       "family": "motif",
-      "title": "Motif-Code-2B (Python & Algorithms RLVR)",
+      "title": "Motif-Code-2B-RLVR (Python & Algorithms)",
       "repo": "cairn-posttrain",
       "report_id": "CAIRN-TR-2026-02",
+      "hf_url": "https://huggingface.co/CairnLab/motif-code-2b-rlvr",
       "status": "completed",
-      "summary": "3-architecture baseline + 4.2h 3-Arm Equal-Budget RLVR ablation complete: Arm 2 (Dr.GRPO+DAPO+80/20) cut tokens -33.3%, lifted Pass/1k tok +50% (3.21), 3.7x faster code, 0% hack/loop, Easy 83.3% (+16.6%)."
+      "summary": "3-architecture baseline + 4.2h 3-arm equal-budget RLVR ablation published on Hugging Face (Apache-2.0): Dr.GRPO+DAPO+80/20 cut tokens -33.3%, lifted Pass/1k tok +50% (3.21), 0% hack/loop."
     },
     {
       "phase": "1.2",
       "id": "motif-rust",
       "family": "motif",
-      "title": "Motif-Rust-3B (Compiler-Verified Rust RLVR + Honest Post-Mortem)",
+      "title": "Motif-Rust-3B (Rust RLVR + Post-Mortem)",
       "repo": "cairn-motif-rust",
       "report_id": "CAIRN-TR-2026-03",
       "hf_url": "https://huggingface.co/CairnLab/motif-rust-3b",
       "postmortem_md": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-rust/blob/main/PAPER_POSTMORTEM.md",
       "status": "completed",
-      "summary": "Published on Hugging Face (CairnLab/motif-rust-3b): 68.6% Full 156 MultiPL-E Pass@1 (+7.1 pp), 100% Blind Compile@1, local RTX 3050m Q6_K 90.0% MultiPL-E / 74.0% RustEvo2 (+R1) / 0.0 MiB Shared spillover. Accompanied by CAIRN-TR-2026-03B Post-Mortem Paper transparently analyzing v2 small-pool memorization collapse and pivoting next-gen Motif-4B to native <think> Qwen/Qwen3.5-4B + OPSD."
+      "summary": "Published on HF (qwen-research weights): 68.6% Full 156 MultiPL-E, 100% blind Compile@1, RTX 3050m Q6_K 90.0% MultiPL-E / 74.0% RustEvo2 (+R1) / 0.0 MiB Shared spillover. Post-mortem TR-2026-03B documents v2 regression and 5 training lessons."
     },
     {
       "phase": "1.3",
       "id": "motif-ui",
       "family": "motif",
-      "title": "Motif-4B Thinking / UI (Qwen3.5-4B + OPSD + Playwright RLVR)",
+      "title": "Motif-UI Verifier & Baseline",
       "repo": "cairn-motif-ui",
       "report_id": "CAIRN-TR-2026-04",
       "status": "in_progress",
-      "summary": "Target base locked to Apache-2.0 Qwen/Qwen3.5-4B (native <think>, 32 KiB/tok KV) with 10k-30k+ teacher <think> traces, 75/25 RU/EN + Cairn identity + anti-placeholder blend, On-Policy Self-Distillation (OPSD), and verified tsc + Vite 6 + Chrome Playwright harness (12/12 refs @ 1.00, 22/22 pytest)."
+      "summary": "tsc 5.9 + Vite 6 + Chrome Playwright 12-task suite verified (12/12 refs @ 1.00, 22/22 pytest). Qwen3.5-4B-Q4_K_M baseline logged: 0.2250 raw -> 0.5625 (+R1)."
     },
     {
       "phase": "1.4",
+      "id": "motif-4b",
+      "family": "motif",
+      "title": "Motif-4B Thinking (Qwen3.5-4B Apache-2.0)",
+      "repo": "cairn-motif-4b",
+      "report_id": "CAIRN-TR-2026-05",
+      "status": "in_progress",
+      "summary": "RTX 3050m gate passed (51.1 tok/s at 8K Q8_0 KV, 86.0 MiB Shared delta). Colab T4 Stage 1 SFT (40/40) backed up locally (33.3% -> 50.0% audited, -33.1% eval time); Stage 2 OPSD validated 10/12 steps. 12h Kaggle run (150 SFT + 20 OPSD) queued for quota reset."
+    },
+    {
+      "phase": "1.5",
       "id": "cairn-slate",
       "family": "motif",
       "title": "Cairn Slate (Native Rust Local AI Workbench)",
       "repo": "cairn-slate",
       "status": "completed",
-      "summary": "Single-binary 1.61 MiB pure Rust 2021 workbench for 4 GB VRAM GPUs: managed llama.cpp CUDA sidecar (Q8_0 KV + ngram-simple), live logprobs Shannon entropy H_t, Windows WDDM Shared GPU spillover monitor, 1-click clippy-driver Verify & Auto-Repair, cairn.trace.v1 JSONL."
+      "summary": "Single-binary 1.61 MiB Rust 2021 workbench for 4 GB VRAM GPUs: llama.cpp sidecar, live Shannon entropy, WDDM Shared GPU monitor, clippy-driver Verify & Auto-Repair (135.3 tok/s), cairn.trace.v1 JSONL."
     },
     {
       "phase": "2",
       "id": "chord",
       "family": "chord",
-      "title": "Chord-4B / 9B (Multi-Domain Hybrid Thinking)",
-      "repo": "cairn-chord",
-      "report_id": "CAIRN-TR-2026-05",
+      "title": "Chord-4B / 9B (Multi-Domain Reasoning)",
       "status": "planned",
-      "summary": "Multi-verifier RLVR + Sequential RW-OPD uniting Python, Rust, UI, and general reasoning."
+      "summary": "Planned consolidation of Motif specialists via Sampled OPD / HI-OPD and Dr.GRPO + CIPS RLVR. No weights released yet."
     },
     {
       "phase": "3",
       "id": "cadenza",
       "family": "cadenza",
-      "title": "Cadenza-35B-A3B (Fused mHC + MuonH + Engram Pre-Training)",
+      "title": "Cadenza (Custom Pre-Training Architecture R&D)",
       "repo": "cairn-arch",
       "report_id": "CAIRN-TR-2026-06",
       "status": "research",
-      "summary": "Custom pre-trained MoE architecture backed by Google TRC / GPU grants with fused Pallas/Triton mHC kernels."
+      "summary": "TR-2026-01 (50M->150M) complete. Cadenza v2 (ELR K=1..4 + Depth Self-Distillation + Entropy Routing, 10/10 JAX pytest) code ready, awaiting TPU compute and open-science grants."
     }
   ],
   "repositories": [
@@ -123,7 +247,7 @@
       "report_json_raw": "https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-arch/main/report.json",
       "report_md": "https://github.com/Cairn-Artificial-intelligence/cairn-arch/blob/main/REPORT.md",
       "status": "verified",
-      "stack": ["JAX", "Optax", "TPU v5e"]
+      "stack": ["JAX", "Optax", "TPU v5e", "MuonH", "mHC", "Engram", "ELR"]
     },
     {
       "name": "cairn-posttrain",
@@ -149,7 +273,7 @@
       "report_id": "CAIRN-TR-2026-04",
       "report_json_raw": "https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-motif-ui/main/report.json",
       "report_md": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-ui/blob/main/REPORT.md",
-      "status": "verified_harness",
+      "status": "harness_and_baseline_complete",
       "stack": ["TypeScript 5.9", "Vite 6", "React 19", "Playwright Core (Chrome)", "WCAG AA", "Pytest"]
     },
     {
@@ -158,8 +282,8 @@
       "report_id": "CAIRN-TR-2026-05",
       "report_json_raw": "https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-motif-4b/main/report.json",
       "report_md": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-4b/blob/main/REPORT.md",
-      "status": "pipeline_verified",
-      "stack": ["Qwen3.5-4B (Apache-2.0)", "all-linear GatedDeltaNet LoRA", "KodCode-R1 + smoltalk2", "OPSD + ROSD", "Anti-Stub Gate"]
+      "status": "stage1_complete_kaggle_12h_ready",
+      "stack": ["Qwen3.5-4B (Apache-2.0)", "all-linear GatedDeltaNet LoRA", "Chunked LM-Head CE/OPSD", "KodCode-R1 + smoltalk2", "Anti-Stub Gate"]
     },
     {
       "name": "cairn-slate",
