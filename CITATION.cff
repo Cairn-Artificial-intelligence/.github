@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+title: "Cairn Artificial Intelligence Open Research Reports & Models"
+message: "If you use Cairn models, verifiers, benchmarks, or technical reports in your work, please cite the relevant report."
+type: software
+authors:
+  - name: "Cairn Artificial Intelligence"
+    website: "https://cairnlab.cv"
+url: "https://cairnlab.cv"
+repository-code: "https://github.com/Cairn-Artificial-intelligence"
+license: Apache-2.0
+keywords:
+  - compact language models
+  - local AI
+  - consumer GPU
+  - RLVR
+  - Rust
+  - MuonH
+  - mHC
+  - Engram
+  - quantization retention
+preferred-citation:
+  type: report
+  title: "Equal-FLOPs Pre-Training Scaling of MuonH, 4-Stream mHC, and Engram Conditional Memory (50M to 150M)"
+  authors:
+    - name: "Cairn Artificial Intelligence"
+  year: 2026
+  month: 12
+  institution:
+    name: "Cairn Artificial Intelligence"
+  url: "https://github.com/Cairn-Artificial-intelligence/cairn-arch"
