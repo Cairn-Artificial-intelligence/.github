@@ -1,6 +1,6 @@
 {
   "schema_version": "1.3",
-  "updated_date": "2026-12-25",
+  "updated_date": "2026-12-26",
   "organization": {
     "name": "Cairn Artificial Intelligence",
     "short_name": "Cairn",
@@ -144,7 +144,7 @@
     {
       "report_id": "CAIRN-TR-2026-04",
       "title": "Motif-UI: Compiler- & Browser-Verified Frontend Suite for Compact Multimodal Models (2B-4B)",
-      "status": "harness_and_baseline_complete",
+      "status": "baselines_qwen35_4b_and_gemma4_e2b_complete",
       "url": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-ui/blob/main/REPORT.md",
       "raw_json": "https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-motif-ui/main/report.json"
     },
@@ -209,7 +209,7 @@
       "repo": "cairn-motif-ui",
       "report_id": "CAIRN-TR-2026-04",
       "status": "in_progress",
-      "summary": "tsc 5.9 + Vite 6 + Chrome Playwright 12-task suite verified (12/12 refs @ 1.00, 22/22 pytest). Qwen3.5-4B-Q4_K_M baseline logged: 0.2250 raw -> 0.5625 (+R1)."
+      "summary": "tsc 5.9 + Vite 6 + Chrome Playwright 12-task suite verified (12/12 refs @ 1.00, 22/22 pytest). Baselines: Gemma-4-E2B-it Q4_K_M non-thinking 0.4583 raw -> 0.5042 (+R1, 64.7 tok/s); think@1024 0.2458 -> 0.4875 (6/12 clipped at 4096); Qwen3.5-4B-Q4_K_M 0.2250 -> 0.5625 (+R1)."
     },
     {
       "phase": "1.4",
@@ -219,7 +219,7 @@
       "repo": "cairn-motif-4b",
       "report_id": "CAIRN-TR-2026-05",
       "status": "in_progress",
-      "summary": "RTX 3050m gate passed (51.1 tok/s at 8K Q8_0 KV, 86.0 MiB Shared delta). Colab T4 Stage 1 SFT (40/40) backed up locally (33.3% -> 50.0% audited, -33.1% eval time); Stage 2 OPSD validated 10/12 steps. 12h Kaggle run (150 SFT + 20 OPSD) queued for quota reset."
+      "summary": "RTX 3050m gate passed (51.1 tok/s at 8K Q8_0 KV, 86.0 MiB Shared delta). Colab T4 Stage 1 SFT (40/40) backed up locally (33.3% -> 50.0% audited, -33.1% eval time); Stage 2 OPSD validated 10/12 steps. 12h Kaggle T4 run (150 SFT + 20 OPSD, 4096 eval tok) actively running."
     },
     {
       "phase": "1.5",
@@ -283,7 +283,7 @@
       "report_id": "CAIRN-TR-2026-04",
       "report_json_raw": "https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-motif-ui/main/report.json",
       "report_md": "https://github.com/Cairn-Artificial-intelligence/cairn-motif-ui/blob/main/REPORT.md",
-      "status": "harness_and_baseline_complete",
+      "status": "baselines_qwen35_4b_and_gemma4_e2b_complete",
       "stack": ["TypeScript 5.9", "Vite 6", "React 19", "Playwright Core (Chrome)", "WCAG AA", "Pytest"]
     },
     {

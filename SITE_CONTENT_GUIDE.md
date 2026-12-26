@@ -1,7 +1,7 @@
 # Cairn Artificial Intelligence — Website Content Brief (`cairnlab.cv`)
 
 > **Purpose:** Single source of truth for the website agent filling real content into `cairnlab.cv`.  
-> **Verified Date:** `2026-12-25`  
+> **Verified Date:** `2026-12-26`  
 > **Rule:** Copy facts, URLs, tables, and status badges directly from this file. Remove all placeholder text, fake testimonials, invented benchmarks, or unreleased model download buttons.  
 > **Tone:** Direct, factual engineering prose. Avoid filler and hype words (`revolutionary`, `groundbreaking`, `cutting-edge`, `unleash`, `democratize`, `delve`, `game-changing`, `next-level`, exclamation marks). Say plainly what works, what failed, and what is still in progress.
 
@@ -152,7 +152,7 @@ Models are named in ascending order of structural complexity (`motif`, `chord`, 
 
 - **`TR-2026-04` (`cairn-motif-ui`, local `RTX 3050m` + Chrome `145`):**
   - 12 React + TypeScript tasks verified by strict `tsc 5.9.3`, `Vite 6.4.6`, and headless Chrome `playwright-core` (`137` behavioral assertions, Desktop `1440×900` + Mobile `390×844` overflow, WCAG 2.1 AA contrast, semantic a11y, anti-slop checks). `12/12` references score `1.0000` (`2.21s/task` batch); `6/6` negative detectors verified; `22/22` pytest.
-  - First local baseline (`Qwen3.5-4B-Q4_K_M`, `--reasoning-budget -1`, `4096` tok): `0.0%` raw Pass@1 (**`0.2250`** mean reward, `33.3%` build, `0%` a11y) → after 1 compiler+Playwright repair turn (`+R1`): **`0.5625`** (**`2.5×`** jump, `66.7%` build/runtime/responsive/WCAG/anti-slop, `50.0%` a11y). Note: concurrent headless Chrome competed for 4 GB VRAM (`205.2 MiB` Shared Δ, `29.2 tok/s`).
+  - Local baselines (`RTX 3050m 4 GB`, `4,096`-token cap, `repair_turns=1`): `Qwen3.5-4B-Q4_K_M` (`--reasoning-budget -1`): `0.0%` raw Pass@1 (**`0.2250`** mean reward) → **`0.5625`** (`+R1`, `2.5×`, `29.2 tok/s`, `205.2 MiB` Shared Δ with Chrome). **`Gemma-4-E2B-it Q4_K_M` (`non-thinking`):** **`0.4583`** raw (`2.04×` `Qwen3.5-4B`, `58.3%` build/a11y/anti-slop, **`64.7 tok/s`**) → `0.5042` (`+R1`, `172.7 MiB` Shared Δ with Chrome + live desktop). `Gemma-4-E2B-it Q4_K_M` (`think@1024`): `0.2458` raw (`6/12` clipped at `4,096` tok) → `0.4875` (`+R1`, `200.4 MiB` Shared Δ).
 
 - **`TR-2026-05` (`cairn-motif-4b`, `Qwen/Qwen3.5-4B`, Apache-2.0):**
   - Pre-training `RTX 3050m 4 GB` gate (`Q4_K_M` `2.553 GiB`, `llama.cpp b13559 CUDA 13.5`): standalone `8K Q8_0 KV` hits **`51.1 tok/s`**, `3,709 MiB` peak, `86.0 MiB` Shared Δ (`true_full_gpu=true`). `4K Q8_0 KV`: `3,492 MiB`, `87.2 MiB` Shared Δ, `35.3 tok/s`.
@@ -167,7 +167,7 @@ Models are named in ascending order of structural complexity (`motif`, `chord`, 
   - 9 GGUF operating points (`1.193 → 3.284 GiB`, 4 architecture families), 38 hardware probes with dGPU-LUID-isolated WDDM Shared counters, and 51 blind `rustc`/`clippy-driver` Rust tasks (`MultiPL-E [0..29]` + `Cairn Systems`).
   - **Silent WDDM spillover:** `Qwen3.5-4B Q6_K` (`3.284 GiB`) hits `3,833–3,898 MiB` without OOM while `Shared Δ` rises `172.6 → 198.2 → 283.6 → 433.6 MiB` and decode drops `3.8×` vs `Q4_K_M` (`12.4–14.5` vs `48.7–49.4 tok/s`). Explicit `-fit on` cuts Peak Dedicated `-1,050 MiB` (`3,867 → 2,817 MiB`), restores `95.3 MiB` Shared Δ, and runs `+16.8%` faster (`14.97 tok/s`).
   - **3-arch `2B–3B` 4-bit quantization cliff:** `Qwen3.5-2B` `Q4_K_M → Q6_K` (`33.3% → 50.0%`), `MiniCPM5-2B` `Q4_K_M → Q8_0` (`40.0% → 60.0%`, Systems Comp `9.5% → 19.1%`), `Motif-Rust-3B v1` `Q4_K_M → Q6_K` (`83.3% → 90.0%`, Systems Comp `42.9% → 66.7%`).
-  - **Off-VRAM embedding win (`Gemma-4-E2B-it Q4_K_M`):** `2.893 GiB` file uses only `2,174–2,275 MiB` Peak Dedicated VRAM (`PLE`!), runs `80.0–84.8 tok/s` (`0` thinking tokens), and scores **`86.7%` blind `MultiPL-E` Pass@1 / `52.4%` (`11/21`) blind Systems Rust Pass@1** (`3.67×` `Motif-Rust-3B Q6_K`).
+  - **Off-VRAM embedding win & exact `QR_q = 100.0%` (`Gemma-4-E2B-it Q4_K_M`, `5.10B` total):** `2.893 GiB` file uses only `2,174–2,275 MiB` Peak Dedicated VRAM (`PLE`), runs `80.0–84.8 tok/s` (`0` thinking tokens), and scores **`86.7%` blind `MultiPL-E` Pass@1 / `52.4%` (`11/21`) blind Systems Rust Pass@1** (`3.67×` `Motif-Rust-3B Q6_K`). Measured against an unquantized `torch.bfloat16` Colab T4 reference (`9.549 GiB` peak, `0` leaked think tags), `Q4_K_M` retains **`QR_q = 100.0%` (`0.0 pp`) on both suites** (`92.85%` on Systems Compile@1). On **`SYSUSELab/RustEvo2` (`N=50`)**, `Motif-Rust-3B v1 Q6_K` still leads by **`+12.0 pp`** Raw Pass@1 (`66.0%` vs `54.0%`, `+R1` `74.0%` vs `60.0%`) in `5.7×` fewer tokens (`46.4` vs `266.5`).
   - Chart: `https://raw.githubusercontent.com/Cairn-Artificial-intelligence/cairn-slate/main/assets/laptop_wall_4gb.png`
   - Zenodo/arXiv PDF bundles: `https://github.com/Cairn-Artificial-intelligence/.github/tree/main/papers` (`TR-2026-01`, `TR-2026-03B`, `TR-2026-07`).
 
