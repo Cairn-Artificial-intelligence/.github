@@ -98,6 +98,11 @@
 4. **Нулевое замалчивание провалов:** каждый отрицательный результат (как регрессия `Vanilla GRPO` и `SAPO+Tree-GRPO` на 12 задачах в `TR-2026-02` или `3.9×` XLA-замедление `mHC` в `TR-2026-01`) честно публикуется в `REPORT.md` — именно это отличает настоящую научную лабораторию от маркетингового шума.
 5. **Правило единого токенизатора внутри семейства:** для последующей консолидации экспертов `Motif` в универсальный `Chord` через **Reverse-KL MOPD** все сливаемые ветки обязаны разделять единый токенизатор.
 6. **Железное правило верификации:** ни одну модель, библиотеку, флаг CLI или статью не выдумываем по памяти — всегда проверяем через веб-поиск, API Hugging Face и реальные тесты (`pytest` + живой компилятор).
+7. **Zero Blind Long Runs / Compute Protection Protocol (введено после инцидента `cairn-motif-4b-v1`, 2026-12-26):** мы не миллионеры и не имеем права сжигать 12ч GPU-квоты в тишине. Любой облачный прогон `> 1 ч` ОБЯЗАН соблюдать 4 железных правила:
+   - **Никакого HF-стриминга внутри длинного training-скрипта:** датасет заранее собирается, валидируется и монтируется как приватный `/kaggle/input` датасет (а сам `build_thinking_dataset.py` завершается через `os._exit(0)` после `flush`, чтобы потоки `datasets`/`httpx` не могли зависнуть на teardown).
+   - **Жёсткий in-container watchdog (`motif_4b.watchdog.run_stage_with_watchdog`):** каждый этап идёт с `stage_timeout`, `silence_timeout` и `gpu_idle_timeout` (`0%` util & `<500 MiB` → `SIGKILL` всей группы процессов с дампом `nvidia-smi` и `ps -ef`).
+   - **Строгая точность и single-GPU pin:** только `has_native_bf16()` (`including_emulation=False` — иначе на T4 `sm_75` тихо включается медленный эмулированный bf16) и `CUDA_VISIBLE_DEVICES=0` / `device_map={"": 0}` (иначе Accelerate шардит 4B на `2×T4`).
+   - **Обязательный `<= 10 мин` cloud flight-test перед боевым запуском** (все стадии end-to-end, проверка реальных `sec_per_step`, `VRAM`, `FP16`, `.tar.gz` упаковки) + обязательная проверка здоровья через **20 мин** после старта боевого прогона.
 
 ---
 
@@ -222,12 +227,11 @@
     - **Stage 1 SFT (`40/40` шагов × eff_bs `8`, `2,768/4,000` `<think>` примеров, `7,407.4s`):** `loss 0.7564 → 0.4818 (step 20) → 0.5669 (step 40)`, `gnorm 0.315`, пик `10,859.7 MiB`. Адаптер **`232.5 MiB`** сохранён и проверен локально (`artifacts/colab_v2/adapter_motif4b_stage1_sft.tar.gz`).
     - **Слепой 6-probe eval (без system prompt):** формально `4/6 (66.7%)`, **честно после аудита сырого вывода — `3/6 (50.0%)` vs база `2/6 (33.3%)`**, `think_ok=100%`, `stub_clean=100%`, **время `741.2s` vs `1108.1s` (`−33.1%`)**: `honesty_ru_fake_api` `774 → 320 tok` (`−58.7%`), `react_table` `4088 → 2016 tok` (`−50.7%`), `rust_ringbuf` `FAIL → PASS` (`2261 tok`). Пойманы 2 реальных бага: `id_ru_creator` галлюцинирует `OpenAI/OpenAI-4B`, `id_en_creator` дал ложноположительный regex-pass (*«Motif-4B, developed by Alibaba Cloud»*) из-за малой доли identity (`3%` в 40 шагах).
     - **Stage 2 `OPSD + ROSD` (`10/12` шагов до сброса Colab VM ~3.5ч):** `5.5–7.9 / 15.36 GiB` VRAM, конечный `rev_kl 0.0205–0.2309`, `stub_clean=100%`. Длинные промпты без фильтра упирались в `1024` tok (`think_ok=0%`).
-  - **Подготовка к 12ч Kaggle `2×T4` (`runs/kaggle_motif_4b/`, старт после рефреша квоты 2026-12-26):**
-    1. Усилен рубрикатор `eval_suite.py` (`must_match_all=("cairn",)` + бан заявлений об `Alibaba/OpenAI/Qwen/Tongyi`).
-    2. Расширен blind-disjoint `identity_pack.py` (+4 RU/EN отказа без system prompt), доля `cairn_identity_craft` поднята **`3% → 5%`** (`kodcode 0.44`, `nemotron 0.29`).
-    3. Добавлен `--max-ref-chars 3600` в `train_opsd_qwen35.py` + `max_new_tokens=1280`.
-    4. Бюджет 12ч Kaggle: **`150` SFT шагов (`~7.7ч`) + `20` OPSD шагов (`~1.25ч`) = `~9.7ч`** (запас `>2.2ч`).
-    5. Далее: `export_gguf_qwen35.py` + проверка на `RTX 3050m 4 GB` (`Q4_K_M` + `cairn-motif-ui`) → релиз `CairnLab/motif-4b`.
+  - **Пост-мортем Kaggle `matthewaiml/cairn-motif-4b-v1` (2026-12-26 — 12.00ч потеряны на `t=88.33s`):**
+    - `build_thinking_dataset.py` полностью дописал `dataset_8k` (`8,000` train + `150` val + манифест) к `88.32s`, но при выходе из Python завис в фоновом стриминге `datasets`/`httpx` на `Vikhrmodels/GrandMaster-PRO-MAX` (`[Errno 9] Bad file descriptor`), сжёг `12.00h` до `CANCEL_ACKNOWLEDGED` (ни одного шага обучения не запустилось). Остаток квоты: `18.00h / 30.00h` GPU.
+    - **Постоянно исправлено (`cairn-motif-4b` `c7e157c`, `8/8` pytest):** (1) `os._exit(0)` в `build_thinking_dataset.py` + приватный Kaggle Dataset `matthewaiml/cairn-motif-4b-dataset-8k` (`ready`); (2) `src/motif_4b/watchdog.py` (`stage_timeout` + `silence_timeout` + `gpu_idle_timeout` с live-тестом убийства зависшего процесса); (3) `src/motif_4b/precision.py` (`has_native_bf16()` + `single_gpu_device_map()`) + `CUDA_VISIBLE_DEVICES=0`; (4) `--max-wall-sec` + finite-loss гард + `sft_summary.json` / `opsd_summary.json` + немедленная упаковка Stage 1 `.tar.gz`.
+    - **Текущий этап:** обязательный ~8-мин flight-test `matthewaiml/cairn-motif-4b-smoke` (`QUEUED`, квота `18.00h` цела). Боевой `matthewaiml/cairn-motif-4b-v2` запустим строго после чистого `COMPLETE` smoke-теста и калибровки `SFT_STEPS` по реальным `sec_per_step`.
+    - Далее: `export_gguf_qwen35.py` + проверка на `RTX 3050m 4 GB` (`Q4_K_M` + `cairn-motif-ui`) → релиз `CairnLab/motif-4b`.
 
 ### 5.4 `CAIRN-TR-2026-04` (`cairn-motif-ui` — Phase 1.3 `Motif-UI-4B` Harness + `Qwen3.5-4B` & `Gemma-4-E2B-it` Baselines COMPLETE)
 - **Репозиторий:** [`Cairn-Artificial-intelligence/cairn-motif-ui`](https://github.com/Cairn-Artificial-intelligence/cairn-motif-ui) (`Apache-2.0`).
