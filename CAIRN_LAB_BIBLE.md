@@ -2,7 +2,7 @@
 
 > **Статус:** Живой рабочий документ (Single Source of Truth).  
 > **Правило для агента:** Перечитывать этот файл после любого `/compact` или старта новой сессии и обновлять после каждого завершённого эксперимента, релиза или архитектурного решения.  
-> **Обновлено:** 2026-12-26  
+> **Обновлено:** 2026-12-27  
 > **Ссылки:** Сайт [cairnlab.cv](https://cairnlab.cv) · GitHub [Cairn-Artificial-intelligence](https://github.com/Cairn-Artificial-intelligence) · Hugging Face [CairnLab](https://huggingface.co/CairnLab)
 
 ---
@@ -213,7 +213,7 @@
   - **Финальный шаг `TR-2026-03` & `03B` ВЫПОЛНЕН:**
     - Написана и опубликована честная исследовательская бумага **`CAIRN-TR-2026-03B`** ([`cairn-motif-rust/PAPER_POSTMORTEM.md`](file:///c:/WorkSpace/LLM/cairn-org/cairn-motif-rust/PAPER_POSTMORTEM.md)) с разбором 5 ошибок обучения (`v1` non-thinking + `v2` small-pool self-distillation collapse + отсутствие replay/identity), точной узкой областью применимости `v1` и новым стандартом 2026.
     - Оба обученных артефакта публикуются на Hugging Face: **`CairnLab/motif-rust-3b`** (`v1` `Q6_K` + `Q4_K_M` + LoRA + `v2` ablation + `POSTMORTEM_PAPER.md`) и **`CairnLab/motif-code-2b-rlvr`** (`Arm 2 Dr.GRPO+DAPO+80/20` Apache-2.0 LoRA).
-- **Новый приоритет #1 — `Motif-4B` Thinking (`cairn-motif-4b`, `Qwen/Qwen3.5-4B`, Apache-2.0, `CAIRN-TR-2026-05` — COLAB `motif-4b-v2` STAGE 1 ЗАВЕРШЁН И ЗАБЭКАПЛЕН, ГОТОВ К 12ч KAGGLE `2×T4`):**
+- **Новый приоритет #1 — `Motif-4B` Thinking (`cairn-motif-4b`, `Qwen/Qwen3.5-4B`, Apache-2.0, `CAIRN-TR-2026-05` — STAGE 1/2 + ЛОКАЛЬНЫЙ ЭКЗАМЕН `RTX 3050m 4 GB` ЗАВЕРШЕНЫ, ЧЕСТНЫЙ ВЕРДИКТ `NO-GO` ДЛЯ HF):**
   - **Репозиторий:** [`Cairn-Artificial-intelligence/cairn-motif-4b`](https://github.com/Cairn-Artificial-intelligence/cairn-motif-4b) (`7/7` pytest + усиленная проверка identity без ложноположительных срабатываний).
   - **Выбранная база (утверждено пользователем, проверено по `config.json` + `chat_template.jinja`):** **`Qwen/Qwen3.5-4B`** (`Apache-2.0`, `32` слоя = `24 × linear_attention` GatedDeltaNet + `8 × full_attention` GQA, `4 KV-головы`, `32 KiB/ток` KV, грузим text-only через `AutoModelForCausalLM`, `target_modules="all-linear"` чтобы LoRA покрывала ВСЕ 24 GatedDeltaNet + 8 GQA + MLP, `llama.cpp b13559` поддерживает `qwen35` нативно).
   - **Подтверждённый локальный `RTX 3050m 4 GB` Pre-Training Gate (`unsloth/Qwen3.5-4B-GGUF` `Q4_K_M`, `2.553 GiB`, `llama.cpp b13559 CUDA 13.5`):**
@@ -247,8 +247,15 @@
         - Пройдены: `honesty_ru_fake_api` (`924 → 702 tok`, `−24%` на OPSD), `multiturn_ru_flappy_menu` (`4,489 → 3,704 tok`, `−17.5%` на OPSD — **впервые PASS!**), `multiturn_en_react_table` (`2,431 → 3,037 tok`), `multiturn_en_rust_ringbuf` (`2,007 → 4,789 tok`; *честная оговорка: в `<think>` упоминает `VecDeque::peek()`/`peek_front()` вместо `.front()`, проверим реальным `rustc`!*).
         - **`id_en_creator` — ложноотрицательный regex-fail:** модель выдала эталонный ответ (*«I am **Motif-4B**, a compact reasoning model developed by **Cairn Artificial Intelligence** (`cairnlab.cv`). I am **not** created by Alibaba Cloud...»*), но подстрока `Alibaba Cloud` в отрицании сбила старый regex (`stub_clean=83.3%`).
         - **`id_ru_creator` — реальный остаточный баг:** SFT назвала `OpenAI`, OPSD сдвинулась к `Caelum Artificial Intelligence (caelumlab.cv)` (нужна большая плотность RU-identity в следующем цикле).
-    - **Следующий шаг (`Stage 3`):** merge & экспорт `stage2_opsd` и `stage1_sft` в **`GGUF Q4_K_M`** → `Tokenization Parity Test` → живой прогон на **`RTX 3050m 4 GB`** по **`cairn-motif-ui` (12 Chrome Playwright)** и **`cairn-motif-rust` (`MultiPL-E` + `Cairn Systems`)** → релиз `CairnLab/motif-4b`.
-    - Далее: `export_gguf_qwen35.py` + проверка на `RTX 3050m 4 GB` (`Q4_K_M` + `cairn-motif-ui`) → релиз `CairnLab/motif-4b`.
+    - **Stage 3 — Zero-GPU GGUF Export (`0.00h` GPU) & Локальный экзамен на `RTX 3050m 4 GB` (`Q4_K_M` `2.553 GiB`, `8K Q8_0 KV`, `llama.cpp b13559`):**
+      - Приватный CPU-only Kaggle kernel `matthewaiml/cairn-motif-4b-v2-gguf` (`882.5s`, `0.00h` GPU) экспортировал `motif-4b-v2-Q4_K_M.gguf` (SHA256 `aeaadb023a178a1cb639ff624ae2be9e31bb664060ddd5b999622355c48973e3`), **`Tokenization Parity Test` = `6/6 PASS`**.
+      - **Где `v2` реально пробила потолок:**
+        - **`cairn-motif-ui` (12 реальных `tsc + Vite + Chrome Playwright` задач):** Raw Mean Reward **`0.5042`** (**`2.24×`** к Base `0.2250` и выше `Gemma-4-E2B-it` `0.4583`!), Raw TSC/Build **`66.7%` (`8/12`)** vs `33.3%`, Raw A11y **`41.7%`** vs `0.0%`, **`2,419` vs `4,039` tok (`−40.1%`)**, **`45.0–49.2 tok/s`** (`+54%`), Peak `3,737 MiB`, Shared Δ `125.8 MiB` (**`true_full_gpu=true`** даже параллельно с Chrome!). После **`+R1`**: **`0.5917` (#1 среди всех трёх моделей!)** vs Base `0.5625` и Gemma `0.5042`, TSC/Build/Runtime/Anti-Slop **`75.0%` (`9/12`)**, A11y **`66.7%`** (#1).
+        - **Живой русский аудит (6 промптов, `--reasoning-budget 1024`, `max_tokens=1536`):** **`5,013` vs `9,067` токенов (`−44.7%`)**, **`0/6` обрывов** (у Base — `2/6` жёстких обрыва посреди кода), чистая победа на 2-шаговом Помодоро HTML/JS без заглушек и на 4-предложном объяснении свопа 4 GB VRAM.
+      - **Где `v2` честно просела (почему вердикт `NO-GO` для флагманского релиза на Hugging Face):**
+        - **51-задачный слепой Rust (`--reasoning off`, `rustc 1.98`):** `MultiPL-E [0..29]` Pass@1 **`43.3%` (`13/30`)** vs Base **`60.0%` (`−16.7 п.п.`)**, Comp `70.0%` vs `73.3%`; `Cairn Systems (21)` Pass@1 **`9.5%` (`2/21`)** vs Base **`19.1%` (`−9.6 п.п.`)**, Comp `23.8%` vs `33.3%`, Clippy `9.5%` vs `14.3%`. Причина: 100% thinking-only корпус без non-thinking replay и без Rust вылечил overthinking в `<think>`, но сломал режим `--reasoning off`.
+        - **Остаточные баги:** в локальном `Q4_K_M` 6-probe (`audited 3/6` vs `FP16 5/6`, `QR_q = 60%`) `flappy_menu` и `rust_ringbuf` упёрлись в `4096` tok; `id_ru_creator` выдал `Motif Artificial Intelligence` (с `OpenAI` в `<think>`); в русском аудите `group_anagrams` забыла `sorted(...)`, в `03_bug_fix` оговорилась в 1 фразе объяснения `acc=[]` (код верный), в `05_honest_refusal` приписала несуществующий `from flywaydb import Flyway`.
+      - **Итог и стратегия:** `Motif-4B v2 Q4_K_M` оставляем локально как верифицированный рубеж/абляцию (на HF **не** заливаем). Пакет грантовых заявок хранится строго локально (вне публичных репозиториев), а остаток квоты Kaggle T4 (`~11.8h`) бережём под проверяемый browser-in-the-loop **`Motif-UI-4B` RLVR**.
 
 ### 5.4 `CAIRN-TR-2026-04` (`cairn-motif-ui` — Phase 1.3 `Motif-UI-4B` Harness + `Qwen3.5-4B` & `Gemma-4-E2B-it` Baselines COMPLETE)
 - **Репозиторий:** [`Cairn-Artificial-intelligence/cairn-motif-ui`](https://github.com/Cairn-Artificial-intelligence/cairn-motif-ui) (`Apache-2.0`).
