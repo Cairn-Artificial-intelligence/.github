@@ -2,8 +2,8 @@
 
 > **Статус:** Живой рабочий документ (Single Source of Truth).  
 > **Правило для агента:** Перечитывать этот файл после любого `/compact` или старта новой сессии и обновлять после каждого завершённого эксперимента, релиза или архитектурного решения.  
-> **Обновлено:** 2026-12-30  
-> **Ссылки:** Сайт [cairnlab.cv](https://cairnlab.cv) · GitHub [Cairn-Artificial-intelligence](https://github.com/Cairn-Artificial-intelligence) · Hugging Face [CairnLab](https://huggingface.co/CairnLab)
+> **Обновлено:** 2026-12-31  
+> **Ссылки:** Сайт [cairnlab.cv](https://cairnlab.cv) · Email `research@cairnlab.cv` · ORCID [`0009-0002-3865-5371`](https://orcid.org/0009-0002-3865-5371) · GitHub [Cairn-Artificial-intelligence](https://github.com/Cairn-Artificial-intelligence) · Hugging Face [CairnLab](https://huggingface.co/CairnLab)
 
 ---
 
@@ -279,8 +279,12 @@
   - Живой мониторинг Dedicated VRAM + Windows WDDM Shared GPU Memory (изоляция dGPU LUID!),
   - Встроенная проверка `clippy-driver --error-format=json` (`~75 ms`) с 1-клик `Auto-Repair` и логированием `cairn.trace.v1`.
 
-### 5.6 `CAIRN-TR-2026-07` (`cairn-slate` — *The 4 GB Laptop Wall* VERIFIED, 2026-12-25)
-- **PDF + Zenodo/arXiv пакеты (все 3 статьи готовы к загрузке):** [`TR-2026-01`](file:///c:/WorkSpace/LLM/cairn-org/.github/papers/CAIRN-TR-2026-01/cairn_tr_2026_01_cadenza_scaling.pdf) · [`TR-2026-03B`](file:///c:/WorkSpace/LLM/cairn-org/.github/papers/CAIRN-TR-2026-03B/cairn_tr_2026_03b_rust_postmortem.pdf) · [`TR-2026-07`](file:///c:/WorkSpace/LLM/cairn-org/.github/papers/CAIRN-TR-2026-07/cairn_tr_2026_07_4gb_laptop_wall.pdf) + [`PUBLISH_ZENODO_ARXIV.md`](file:///c:/WorkSpace/LLM/cairn-org/.github/papers/PUBLISH_ZENODO_ARXIV.md) (`tectonic 0.17.0` локально в `c:\WorkSpace\LLM\tools\tectonic\`).
+### 5.6 `CAIRN-TR-2026-07` (`cairn-slate` — *The 4 GB Laptop Wall* VERIFIED & PUBLISHED ON ZENODO, 2026-12-31)
+- **Опубликованные препринты на Zenodo (вечные DOI, `CC-BY-4.0`, авторы: Matthew Malyavkin [`ORCID: 0009-0002-3865-5371`] & Cairn Artificial Intelligence):**
+  - **`CAIRN-TR-2026-01`:** [`doi:10.5281/zenodo.25836167`](https://doi.org/10.5281/zenodo.25836167) · [Zenodo](https://zenodo.org/records/25836167) · [PDF](file:///c:/WorkSpace/LLM/cairn-org/.github/papers/CAIRN-TR-2026-01/cairn_tr_2026_01_cadenza_scaling.pdf)
+  - **`CAIRN-TR-2026-03B`:** [`doi:10.5281/zenodo.25836788`](https://doi.org/10.5281/zenodo.25836788) · [Zenodo](https://zenodo.org/records/25836788) · [PDF](file:///c:/WorkSpace/LLM/cairn-org/.github/papers/CAIRN-TR-2026-03B/cairn_tr_2026_03b_rust_postmortem.pdf)
+  - **`CAIRN-TR-2026-07` (обновлён 31.12.2026, 6 стр., вшиты `Dory2.0-4B K=1..4` + 2-панельный `dory2_loop_wall.png`):** [`doi:10.5281/zenodo.25836791`](https://doi.org/10.5281/zenodo.25836791) · [Zenodo](https://zenodo.org/records/25836791) · [PDF](file:///c:/WorkSpace/LLM/cairn-org/.github/papers/CAIRN-TR-2026-07/cairn_tr_2026_07_4gb_laptop_wall.pdf)
+- **Пакет для arXiv + заметка:** [`PUBLISH_ZENODO_ARXIV.md`](file:///c:/WorkSpace/LLM/cairn-org/.github/papers/PUBLISH_ZENODO_ARXIV.md) (`tectonic 0.17.0` локально в `c:\WorkSpace\LLM\tools\tectonic\`).
 - **Масштаб замеров (`RTX 3050m 4 GB`, Windows 10, `llama.cpp b13559`, dGPU LUID `luid_0x00000000_0x00012719_phys_0`):** **9 GGUF-точек (`1.193 → 3.284 GiB`)**, **38 hardware probes**, **51 слепая Rust-задача (`MultiPL-E [0..29]` + `Cairn Systems (21)`, `--reasoning off`, `rustc 1.98`)**, график [`laptop_wall_4gb.png`](file:///c:/WorkSpace/LLM/cairn-org/cairn-slate/assets/laptop_wall_4gb.png).
 - **4 главных открытия:**
   1. **Тихий WDDM-своп vs `-fit on` (`Qwen3.5-4B Q6_K`, `3.284 GiB`):** при `-ngl 99 -fit off` OOM нет, Dedicated замирает на `3833–3898 MiB`, `Shared Δ` растёт `172.6 → 198.2 → 283.6 → 433.6 MiB` (`4K FP16 → 16K Q8_0`), decode падает **`3.8×`** vs `Q4_K_M` (`12.4–14.5` vs `48.7–49.4 tok/s`). Явный **`-fit on`** снижает Peak Dedicated на **`−1,050 MiB`** (`3867 → 2817 MiB`), возвращает `Shared Δ = 95.3 MiB` и работает **`+16.8%` быстрее** (`14.97` vs `12.82 tok/s`).
